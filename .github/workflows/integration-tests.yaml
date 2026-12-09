@@ -49,6 +49,16 @@ jobs:
       TURBOREPO_CACHE: ${{ github.workspace }}/freelens/.turbo
 
     steps:
+      # First, so that a job that fails before its tests still uploads the name
+      # of its job and shows up in the report as one without results.
+      - name: Prepare the report of the tests
+        shell: bash
+        env:
+          JOB: integration tests with Freelens ${{ matrix.freelens_version }} and Flux ${{ matrix.flux_version }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/junit"
+          printf '%s\n' "${JOB}" > "${RUNNER_TEMP}/junit/job.txt"
+
       - name: Checkout plugin
         uses: actions/checkout@v7
 
@@ -322,25 +332,80 @@ jobs:
       # cluster named by TEST_KIND_CLUSTER_NAME, and removes them again.
       #
       # The tests are deterministic, so a failure is not retried. A failing view
-      # costs one view timeout.
+      # costs one view timeout. junit is the input of the report, see "Test
+      # Reports" in AGENTS.md.
       - name: Run integration tests
-        run: timeout 600 pnpm --color=always test:integration --reporter=verbose --reporter=github-actions --includeTaskLocation
+        run: timeout 600 pnpm --color=always test:integration --reporter=verbose --reporter=github-actions --includeTaskLocation --reporter=junit --outputFile.junit="${RUNNER_TEMP}/junit/integration-tests.xml"
         env:
           FREELENS_MAIN_LOG: ${{ runner.temp }}/freelens-dev.log
           TEST_FLUX_VERSION: ${{ matrix.flux_version }}
           TEST_KIND_CLUSTER_NAME: freelens
 
+      - name: Upload the report of the tests
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-integration-tests-${{ matrix.freelens_version }}-${{ matrix.flux_version }}
+          path: ${{ runner.temp }}/junit/
+          retention-days: 7
+          # a re-run of the job replaces the report of its earlier attempt
+          overwrite: true
+
       - name: Show Freelens dev output
         if: always()
         run: cat "${{ runner.temp }}/freelens-dev.log" || true
 
-  # The one check that branch rules require, whatever the matrix has: it
-  # fails when a job of the matrix failed or was cancelled.
+  # The one check the branch rules require of the integration tests, rather
+  # than the jobs of the matrix, whose names change with it, and the summary of
+  # the run. The comment on a pull request comes from the Test report workflow,
+  # see "Test Reports" in AGENTS.md.
   integration-tests:
     name: integration tests
+
     needs: test-integration
     if: always()
-    runs-on: ubuntu-24.04-arm
+
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 5
+
+    permissions:
+      actions: read
+      contents: read
+
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .nvmrc
+          sparse-checkout-cone-mode: false
+
+      - name: Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Download the reports of the tests
+        uses: actions/download-artifact@v8
+        with:
+          pattern: junit-*
+          path: reports
+
+      - name: Summary of the reports
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_RUN_ID: ${{ github.run_id }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}/jobs" --jq '.jobs[] | [.name, .html_url] | @tsv' > jobs.tsv
+          node .github/scripts/test-report.mjs reports jobs.tsv "Integration tests" >> "${GITHUB_STEP_SUMMARY}"
+
+      # Last, and always, so that a failed summary does not skip it.
       - name: Check the result of the matrix
-        run: test "${{ needs.test-integration.result }}" = success
+        if: always()
+        run: test "${RESULT}" = success
+        env:
+          RESULT: ${{ needs.test-integration.result }}

@@ -13,13 +13,30 @@ permissions:
   contents: read
 
 jobs:
+  # The required check, and the summary of the run. The comment on a pull
+  # request comes from the Test report workflow, whose token can write on a
+  # pull request of a fork too, see "Test Reports" in AGENTS.md.
   test-unit:
     name: unit tests
 
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 60
 
+    permissions:
+      actions: read
+      contents: read
+
     steps:
+      # First, so that a job that fails before its tests still uploads the name
+      # of its job and shows up in the report as one without results.
+      - name: Prepare the report of the tests
+        shell: bash
+        env:
+          JOB: unit tests
+        run: |
+          mkdir -p "${RUNNER_TEMP}/junit"
+          printf '%s\n' "${JOB}" > "${RUNNER_TEMP}/junit/job.txt"
+
       - name: Checkout
         uses: actions/checkout@v7
 
@@ -58,5 +75,28 @@ jobs:
         if: steps.install-pnpm.outcome == 'failure'
         run: timeout 300 pnpm install --color=always --prefer-offline --frozen-lockfile
 
+      # --reporter=github-actions annotates the failed tests on the pull request
+      # and the commit, --includeTaskLocation gives them their line. junit is
+      # the input of the report, see "Test Reports" in AGENTS.md.
       - name: Run unit tests
-        run: pnpm --color=always --stream test:unit
+        run: pnpm --color=always --stream test:unit --reporter=verbose --reporter=github-actions --includeTaskLocation --reporter=junit --outputFile.junit="${RUNNER_TEMP}/junit/unit-tests.xml"
+
+      - name: Upload the report of the tests
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-unit-tests
+          path: ${{ runner.temp }}/junit/
+          retention-days: 7
+          # a re-run of the job replaces the report of its earlier attempt
+          overwrite: true
+
+      - name: Summary of the report
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_RUN_ID: ${{ github.run_id }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}/jobs" --jq '.jobs[] | [.name, .html_url] | @tsv' > "${RUNNER_TEMP}/jobs.tsv"
+          node .github/scripts/test-report.mjs "${RUNNER_TEMP}/junit" "${RUNNER_TEMP}/jobs.tsv" "Unit tests" >> "${GITHUB_STEP_SUMMARY}"
