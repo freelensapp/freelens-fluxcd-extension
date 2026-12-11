@@ -40,7 +40,7 @@
     "lint": "pnpm lint:check",
     "lint:check": "pnpm biome:check",
     "lint:fix": "pnpm biome:fix",
-    "knip": "pnpm dlx knip@6.45.1 --dependencies --files --no-gitignore --no-config-hints",
+    "knip": "pnpm dlx knip@6.55.0 --dependencies --files --no-gitignore --no-config-hints",
     "knip:check": "pnpm \"/^knip:(development|production)\\$/\"",
     "knip:development": "pnpm knip",
     "knip:production": "pnpm knip --production --strict",
@@ -74,15 +74,15 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
-    "electron": "44.11.5",
+    "electron": "44.12.2",
     "esbuild": "0.28.2",
     "js-base64": "^3.9.7",
-    "js-yaml": "5.5.0",
+    "js-yaml": "5.5.1",
     "jsdom": "31.0.1",
     "mobx": "7.1.7",
     "mobx-react": "10.0.4",
-    "monaco-editor": "0.57.0",
-    "playwright": "1.65.1",
+    "monaco-editor": "0.58.0",
+    "playwright": "1.65.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sass-embedded": "1.108.2",
@@ -99,5 +99,5 @@
     "flux",
     "fluxcd"
   ],
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.28.0"
 }
