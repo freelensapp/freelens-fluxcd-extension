@@ -64,7 +64,13 @@ install scripts that is not listed there fails `pnpm install`, so add it with
 `true` or `false` deliberately. pnpm refuses versions younger than its
 `minimumReleaseAge` (1 day), with `@freelensapp/extensions` excluded because
 a Freelens release is adopted on the day it is published, together with the
-stack it was built with.
+stack it was built with. `electron` is excluded too, every version of it, as
+in Freelens, which takes the security releases of Chromium and Node that
+Electron ships as soon as they are out: Renovate proposes the version as soon
+as Freelens has it on `main`, and `pnpm install` would otherwise fail on it
+for a day. An exact version that Freelens lets in early for a security fix is
+excluded here too, with the same comment; the entry goes once the version is
+older than the policy.
 
 `strictPeerDependencies: true` makes `pnpm install` fail when the extension's
 own copy of a shared library is outside the peer range that
