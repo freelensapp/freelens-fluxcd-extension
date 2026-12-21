@@ -116,11 +116,15 @@ export class FluxCDEvents extends React.Component<FluxCDEventsProps> {
       };
     }
 
+    const limit = eventStore.limit;
+
     return {
       info: (
         <>
           {info}
-          <Icon small material="help_outline" className="help-icon" tooltip={`Limited to ${eventStore.limit}`} />
+          {typeof limit === "number" && (
+            <Icon small material="help_outline" className="help-icon" tooltip={`Limited to ${limit}`} />
+          )}
         </>
       ),
       title,

@@ -35,4 +35,26 @@ describe("FluxCDEvents", () => {
     expect(screen.getAllByTestId("item").map((item) => item.textContent)).toEqual(["newest", "newer"]);
     expect(screen.getByTestId("header").textContent).toBe("(2 of 3)");
   });
+
+  it("shows the host event limit in the header tooltip", () => {
+    render(<FluxCDEvents />);
+
+    expect(screen.getByTestId("icon-tooltip").textContent).toBe("Limited to 1000");
+  });
+
+  it("hides the event limit tooltip when the host has no limit", () => {
+    const eventStore = Renderer.K8sApi.eventStore;
+    const originalLimit = Object.getOwnPropertyDescriptor(eventStore, "limit");
+    Object.defineProperty(eventStore, "limit", { value: undefined, configurable: true });
+
+    try {
+      render(<FluxCDEvents />);
+
+      expect(screen.queryByTestId("icon-tooltip")).toBeNull();
+    } finally {
+      if (originalLimit) {
+        Object.defineProperty(eventStore, "limit", originalLimit);
+      }
+    }
+  });
 });

@@ -203,8 +203,10 @@ export const Renderer = {
     DrawerTitle: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
     DurationAbsoluteTimestamp: ({ timestamp }: { timestamp?: string }) =>
       React.createElement(React.Fragment, null, timestamp),
-    // The host draws a font or SVG icon; a test reads the text next to it.
-    Icon: () => null,
+    // The host draws a font or SVG icon; a test reads the text next to it, or
+    // the tooltip when one is passed.
+    Icon: ({ tooltip }: { tooltip?: React.ReactNode }) =>
+      tooltip === undefined ? null : React.createElement("span", { "data-testid": "icon-tooltip" }, tooltip),
     // The host shows the age of the object, which changes with the time.
     KubeObjectAge: () => null,
     KubeObjectListLayout,
@@ -288,6 +290,8 @@ export const Renderer = {
     TableCell: tablePart("cell"),
     TableHead: tablePart(),
     TableRow: tablePart("row"),
+    // The host wraps its content in tabs.
+    TabLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
     // The host adds a tooltip to its children.
     WithTooltip: ({ children }: { children?: React.ReactNode }) => React.createElement(React.Fragment, null, children),
     // The text of the host's `BadgeBoolean`, and its class named after the value, where the host's is the CSS module
