@@ -76,7 +76,7 @@
     "@vitejs/plugin-react": "6.3.1",
     "electron": "44.13.3",
     "esbuild": "0.28.2",
-    "js-base64": "^3.9.7",
+    "js-base64": "^3.9.11",
     "js-yaml": "5.6.1",
     "jsdom": "31.3.0",
     "mobx": "7.1.8",
