@@ -10,6 +10,7 @@ import { KustomizationDetails } from "./kustomization-details-v1";
 // `JsonApiErrorParsed` with the `Status` of the API server.
 const notFound = (name: string) => ({
   error: { kind: "Status", apiVersion: "v1", code: 404, reason: "NotFound", message: `configmaps "${name}" not found` },
+  code: 404,
   isUsedForNotification: false,
 });
 

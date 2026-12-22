@@ -189,6 +189,11 @@ const menuItemFor = (kubeObjectClass: StubKubeObjectClass, { MenuItem }: { MenuI
   components: { MenuItem },
 });
 
+const columnsFor = (kubeObjectClass: StubKubeObjectClass, { columns }: { columns: Record<string, unknown> }) => ({
+  ...registrationOf("columnsFor", kubeObjectClass),
+  columns,
+});
+
 export const Renderer = {
   LensExtension,
   Component: {
@@ -331,8 +336,11 @@ export const Renderer = {
     },
     configMapApi: coreResourceApi("configmaps"),
     secretsApi: coreResourceApi("secrets"),
+    columnsFor,
     detailsFor,
     menuItemFor,
+    // The host's gives the `code` of the error that a request rejects with, `JsonApiErrorParsed`, or of a `Status`.
+    getStatusCode: (error: unknown) => (error as { code?: number } | undefined)?.code,
   },
   Navigation: {
     getDetailsUrl: (url: string) => `/details?url=${encodeURIComponent(url)}`,

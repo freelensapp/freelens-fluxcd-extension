@@ -11,7 +11,8 @@ import { FluxCDObjectSpecSuspendResumeMenuItem } from "./menus/fluxcd-object-spe
 
 // The type check is the test here. Each registration pairs a component with a
 // model class it was not written for, and `pnpm type:check` fails on the unused
-// `@ts-expect-error` once `detailsFor` or `menuItemFor` accepts the pairing.
+// `@ts-expect-error` once `detailsFor`, `menuItemFor` or `columnsFor` accepts
+// the pairing.
 // At runtime the helpers check no types and return the registration.
 describe("the typed registration helpers", () => {
   it("reject the details panel of another version of the kind", () => {
@@ -60,5 +61,16 @@ describe("the typed registration helpers", () => {
     );
 
     expect(registrations.map(({ kind }) => kind)).toEqual(["GitRepository", "ExternalArtifact"]);
+  });
+
+  it("reject a printer column component of another kind", () => {
+    const registration = Renderer.K8sApi.columnsFor<ExternalArtifact_v1>(ExternalArtifact_v1, {
+      columns: {
+        // @ts-expect-error A component for the objects of GitRepository.
+        Ready: { Render: ({ object }: { object: GitRepository_v1 }) => <>{object.spec.url}</> },
+      },
+    });
+
+    expect(registration.kind).toBe("ExternalArtifact");
   });
 });
