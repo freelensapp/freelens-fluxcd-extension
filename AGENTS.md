@@ -145,6 +145,7 @@ src/
   renderer/menus/                      # Resource menu items (reconcile, suspend, resume)
   renderer/components/                 # Shared components (status, charts, load errors, YAML dump, etc.)
   renderer/icons/                      # SVG icons
+  renderer/printer-columns.tsx         # How the host shows the printer columns of each model
   renderer/utils.ts                    # Utility functions (getServedStore, getMaybeDetailsUrl, ...)
   common/                              # Code for both processes (none yet; its tsconfig.json only)
 test/stubs/                            # Runtime stub of @freelensapp/extensions for Vitest
@@ -371,6 +372,19 @@ follow `getStats`.
   it tells two versions of one kind apart only by the `declare apiVersion` literal of each model ("CRD KubeObject
   Pattern"). `src/renderer/registrations.test.tsx` registers wrong pairings under `@ts-expect-error`, so the type check
   fails once one of them compiles.
+- The host shows the printer columns of a custom resource (`additionalPrinterColumns`, without `Age`) in its details,
+  above the panel of the extension, each with its raw value. `customResourceColumns`, built with
+  `Renderer.K8sApi.columnsFor`, changes that per model. `Ready` is rendered by `ReadyColumn` as the badge of the
+  `Condition` column of the list pages, for every class of `specSuspendClasses` and `annotationSuspendClasses` and for
+  `ExternalArtifact`; the classes of `specSuspendStaticClasses` have no such column. The other columns are in
+  `ownColumns` of `src/renderer/printer-columns.tsx`: hidden where the panel of the version shows the same value, and a
+  time that it does not show rendered as one. `Status`, the message of the `Ready` condition, stays the host's, as no
+  panel shows it.
+  - A hidden column needs its value in the panel of the same version. An item removed from the panel, or a column
+    hidden for a version whose panel lacks it, takes the value out of the details, and nothing checks it: `Endpoint` of
+    `Bucket` and `URL` of `HelmRepository` and `OCIRepository` are hidden for `v1` and not for `v1beta2`.
+  - The names are those of the CRD, case and spaces included (`Last run`, `LastUpdated`). The host ignores a name that
+    the CRD lacks, so a misspelled one changes nothing and logs nothing.
 - A `kubeObjectMenuItems` `MenuItem` gets `object` and `toolbar` (`Common.Types.KubeObjectMenuItemProps<Kind>`), not
   `Renderer.Component.KubeObjectMenuProps`, the props of the host's whole menu; the registration passes `resource`, and
   the annotation Suspend/Resume item also gets `annotation` (see "CRD KubeObject Pattern"). The shared items are

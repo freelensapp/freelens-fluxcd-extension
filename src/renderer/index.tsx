@@ -70,6 +70,7 @@ import { HelmRepository as HelmRepository_v1 } from "./k8s/fluxcd/source/helmrep
 import { HelmRepository as HelmRepository_v1beta2 } from "./k8s/fluxcd/source/helmrepository-v1beta2";
 import { OCIRepository as OCIRepository_v1 } from "./k8s/fluxcd/source/ocirepository-v1";
 import { OCIRepository as OCIRepository_v1beta2 } from "./k8s/fluxcd/source/ocirepository-v1beta2";
+import { isReconcileDisabled } from "./k8s/fluxcd/utils";
 import { FluxCDObjectAnnotationSuspendResumeMenuItem } from "./menus/fluxcd-object-annotation-suspend-resume-menu-item";
 import { FluxCDObjectReconcileMenuItem } from "./menus/fluxcd-object-reconcile-menu-item";
 import { FluxCDObjectSpecSuspendResumeMenuItem } from "./menus/fluxcd-object-spec-suspend-resume-menu-item";
@@ -108,6 +109,7 @@ import { HelmRepositoriesPage as HelmRepositoriesPage_v1 } from "./pages/source/
 import { HelmRepositoriesPage as HelmRepositoriesPage_v1beta2 } from "./pages/source/helmrepositories-v1beta2";
 import { OCIRepositoriesPage as OCIRepositoriesPage_v1 } from "./pages/source/ocirepositories-v1";
 import { OCIRepositoriesPage as OCIRepositoriesPage_v1beta2 } from "./pages/source/ocirepositories-v1beta2";
+import { getOwnColumns, ReadyColumn } from "./printer-columns";
 
 const {
   Component: { Icon },
@@ -680,6 +682,35 @@ export default class FluxCDExtension extends Renderer.LensExtension {
 
   // The kinds with a page of their own, every version, so that the Custom Resources tree does not list them again.
   customResources = availableVersionPages.flatMap((page) => page.kubeObjectClasses);
+
+  // The printer columns that the host shows in the details of a custom resource, above the panel of the extension.
+  // `specSuspendStaticClasses` have none but `Age`.
+  customResourceColumns = [
+    ...specSuspendClasses.map((kubeObjectClass) =>
+      Renderer.K8sApi.columnsFor<InstanceType<typeof kubeObjectClass>>(kubeObjectClass, {
+        columns: {
+          Ready: { Render: ({ object }) => <ReadyColumn object={object} suspended={object.spec.suspend} /> },
+          ...getOwnColumns(kubeObjectClass),
+        },
+      }),
+    ),
+    ...annotationSuspendClasses.map(({ kubeObjectClass, annotation }) =>
+      Renderer.K8sApi.columnsFor<InstanceType<typeof kubeObjectClass>>(kubeObjectClass, {
+        columns: {
+          Ready: {
+            Render: ({ object }) => <ReadyColumn object={object} suspended={isReconcileDisabled(object, annotation)} />,
+          },
+          ...getOwnColumns(kubeObjectClass),
+        },
+      }),
+    ),
+    Renderer.K8sApi.columnsFor(ExternalArtifact_v1, {
+      columns: {
+        Ready: { Render: ({ object }) => <ReadyColumn object={object} /> },
+        ...getOwnColumns(ExternalArtifact_v1),
+      },
+    }),
+  ];
 
   kubeObjectDetailItems = [
     Renderer.K8sApi.detailsFor(Alert_v1beta2, {

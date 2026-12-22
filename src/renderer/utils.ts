@@ -33,17 +33,6 @@ export function getServedStore(kubeObjectClasses: (typeof Renderer.K8sApi.LensEx
   return undefined;
 }
 
-/**
- * Tells whether the request of a `KubeApi` failed because the object does not exist. The host rejects with a
- * `JsonApiErrorParsed` whose (TypeScript-private) `error` is the `Status` that the API server returned, with `code`
- * 404 for an object that is not there.
- */
-function isNotFoundError(error: unknown): boolean {
-  if (typeof error !== "object" || error === null || !("error" in error)) return false;
-  const status = error.error;
-  return typeof status === "object" && status !== null && "code" in status && status.code === 404;
-}
-
 interface DataSourceApi {
   get(descriptor: { name: string; namespace?: string }): Promise<{ data?: Partial<Record<string, string>> } | null>;
 }
@@ -62,7 +51,7 @@ export async function getSourceData(
   try {
     return (await api.get({ name, namespace }))?.data;
   } catch (error) {
-    if (!isNotFoundError(error)) {
+    if (Renderer.K8sApi.getStatusCode(error) !== 404) {
       console.warn(`[@freelensapp/fluxcd-extension]: cannot read ${namespace}/${name}: ${String(error)}`);
     }
     return undefined;
