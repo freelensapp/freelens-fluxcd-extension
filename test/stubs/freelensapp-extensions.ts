@@ -263,8 +263,6 @@ export const Renderer = {
     Notifications: {
       error: (_message: unknown) => () => {},
     },
-    // The host draws the chart with Chart.js; a test checks what is around it.
-    PieChart: () => null,
     // The host shows the time since the timestamp, which changes with the time.
     ReactiveDuration: () => null,
     // The host draws a bar and a legend; a test reads the title, and each
@@ -290,6 +288,14 @@ export const Renderer = {
             `${label}: ${count}`,
           ),
         ),
+      ),
+    // The host draws a ring and a legend; a test reads the title with the total,
+    // which is a button with `onClick`, as in the host.
+    StatusChart: ({ title, total, onClick }: { title: string; total?: number; onClick?: () => void }) =>
+      React.createElement(
+        "section",
+        { "aria-label": title },
+        React.createElement(onClick ? "button" : "span", { onClick }, `${title} (${total})`),
       ),
     // The host puts its content below the tabs.
     TabLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),

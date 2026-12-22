@@ -1,11 +1,10 @@
-import { Renderer } from "@freelensapp/extensions";
+import { Common, Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
 import { useCallback, useEffect, useState } from "react";
 import { FluxCDEvents } from "../components/fluxcd-events";
 import { InfoPage } from "../components/info-page";
 import { getLoadErrorMessage, LoadErrors } from "../components/load-errors";
-import { PieChart } from "../components/pie-chart";
-import { FluxCDStatusCard, type FluxCDStatusCardProps, isOverviewStyleCards } from "../components/status-card";
+import { getStatusProps, type KindStatus } from "../components/overview-status";
 import { ResourceSet as ResourceSet_v1 } from "../k8s/fluxcd/controlplane/resourceset-v1";
 import { ResourceSetInputProvider as ResourceSetInputProvider_v1 } from "../k8s/fluxcd/controlplane/resourcesetinputprovider-v1";
 import { HelmRelease as HelmRelease_v2 } from "../k8s/fluxcd/helm/helmrelease-v2";
@@ -43,7 +42,11 @@ import styles from "./overview.module.scss";
 const { observer } = MobxReact;
 
 const {
-  Component: { NamespaceSelectFilter, TabLayout },
+  App: { Preferences },
+} = Common;
+
+const {
+  Component: { NamespaceSelectFilter, StatusCard, StatusChart, TabLayout },
 } = Renderer;
 
 /**
@@ -82,7 +85,7 @@ const kinds = [
 export interface OverviewStatusesProps {
   extension: Renderer.LensExtension;
   /** The kinds with objects in the selected namespaces, in the order of the charts. */
-  kinds: { title: string; crd: Renderer.K8sApi.CustomResourceDefinition; objects: FluxCDStatusCardProps["objects"] }[];
+  kinds: KindStatus[];
 }
 
 /**
@@ -90,25 +93,21 @@ export interface OverviewStatusesProps {
  * again when the user switches.
  */
 export const OverviewStatuses = observer(({ extension, kinds }: OverviewStatusesProps) => {
-  if (isOverviewStyleCards()) {
+  if (Preferences.getOverviewStyle() === "cards") {
     return (
       <div className={styles.cards}>
-        {kinds.map(({ title, crd, objects }) => (
-          <FluxCDStatusCard key={title} extension={extension} title={title} objects={objects} crd={crd} />
+        {kinds.map((kind) => (
+          <StatusCard key={kind.title} {...getStatusProps(extension, kind)} />
         ))}
       </div>
     );
   }
 
   return (
-    <div className={styles.overviewStatuses}>
-      <div className={styles.statuses}>
-        {kinds.map(({ title, crd, objects }) => (
-          <div key={title} className={styles.chartColumn}>
-            <PieChart extension={extension} title={title} objects={objects} crd={crd} />
-          </div>
-        ))}
-      </div>
+    <div className={styles.charts}>
+      {kinds.map((kind) => (
+        <StatusChart key={kind.title} {...getStatusProps(extension, kind)} />
+      ))}
     </div>
   );
 });

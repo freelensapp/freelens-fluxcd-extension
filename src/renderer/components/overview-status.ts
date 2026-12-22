@@ -1,4 +1,3 @@
-import { Renderer } from "@freelensapp/extensions";
 import { FluxInstance } from "../k8s/fluxcd/controlplane/fluxinstance-v1";
 import { FluxReport } from "../k8s/fluxcd/controlplane/fluxreport-v1";
 import { ResourceSet } from "../k8s/fluxcd/controlplane/resourceset-v1";
@@ -8,9 +7,8 @@ import { Alert } from "../k8s/fluxcd/notification/alert-v1";
 import { Provider } from "../k8s/fluxcd/notification/provider-v1";
 import { ArtifactGenerator, sourceWatcherReconcileAnnotation } from "../k8s/fluxcd/source/artifactgenerator-v1beta1";
 import { isReconcileDisabled } from "../k8s/fluxcd/utils";
-import styles from "./pie-chart.module.scss";
 
-import type React from "react";
+import type { Renderer } from "@freelensapp/extensions";
 
 import type { HelmRepository } from "../k8s/fluxcd/source/helmrepository-v1";
 import type { FluxCDKubeObjectSpecWithSuspend, FluxCDKubeObjectStatus } from "../k8s/fluxcd/types";
@@ -48,7 +46,7 @@ const reconcileAnnotations: Partial<Record<string, string>> = {
 const staticKinds = new Set<string>([Alert.kind, Provider.kind]);
 
 /**
- * The category of an object, in the order of the chart. Each object has
+ * The category of an object, in the order of the statuses of the Overview. Each object has
  * exactly one: suspension wins over the status, and an OCI HelmRepository,
  * which has no status to reconcile, is ready. So is an Alert or a Provider
  * without conditions, a static object; one with conditions is counted by its
@@ -83,65 +81,33 @@ export const getStats = (objects: StatsObject[]) => {
   return stats;
 };
 
-/**
- * The id of the cluster page of the kind, which is its singular name.
- */
-export const getPageId = (crd: Renderer.K8sApi.CustomResourceDefinition) => {
-  return crd.spec.names.singular;
-};
-
-export interface PieChartProps<A extends Renderer.K8sApi.KubeObject> {
-  extension: Renderer.LensExtension;
-  objects: A[];
+export interface KindStatus {
   title: string;
   crd: Renderer.K8sApi.CustomResourceDefinition;
+  objects: StatsObject[];
 }
 
-export function PieChart(
-  props: PieChartProps<
-    Renderer.K8sApi.LensExtensionKubeObject<any, FluxCDKubeObjectStatus, FluxCDKubeObjectSpecWithSuspend>
-  >,
-): React.ReactElement {
-  const { extension, objects, title, crd } = props;
+/**
+ * The props of the `StatusChart` or the `StatusCard` of a kind on the Overview, which take the same: the number of
+ * objects and the categories of `getStats`, in the same order, each with a color of the theme. A click opens the
+ * cluster page of the kind, whose id is the singular name of the kind.
+ */
+export const getStatusProps = (
+  extension: Renderer.LensExtension,
+  { title, crd, objects }: KindStatus,
+): Renderer.Component.StatusCardProps => {
   const [ready, notReady, inProgress, suspended, unknown] = getStats(objects);
 
-  const chartData: Renderer.Component.PieChartData = {
-    datasets: [
-      {
-        data: [ready, notReady, inProgress, suspended, unknown],
-        backgroundColor: ["#43a047", "#ce3933", "#FF6600", "#3d90ce", "#3a3a3c"],
-        tooltipLabels: [
-          (percent) => `Ready: ${percent}`,
-          (percent) => `Not Ready: ${percent}`,
-          (percent) => `In progress: ${percent}`,
-          (percent) => `Suspended: ${percent}`,
-          (percent) => `Unknown: ${percent}`,
-        ],
-      },
+  return {
+    title,
+    total: objects.length,
+    statuses: [
+      { label: "Ready", count: ready, color: "var(--colorOk)", tone: "healthy" },
+      { label: "Not Ready", count: notReady, color: "var(--colorError)", tone: "failing" },
+      { label: "In progress", count: inProgress, color: "var(--colorWarning)", tone: "neutral" },
+      { label: "Suspended", count: suspended, color: "var(--colorInfo)", tone: "neutral" },
+      { label: "Unknown", count: unknown, color: "var(--colorVague)", tone: "neutral" },
     ],
-
-    labels: [
-      `Ready: ${ready}`,
-      `Not Ready: ${notReady}`,
-      `In progress: ${inProgress}`,
-      `Suspended: ${suspended}`,
-      `Unknown: ${unknown}`,
-    ],
+    onClick: () => void extension.navigate(crd.spec.names.singular),
   };
-
-  return (
-    <>
-      <div className={styles.title}>
-        <a
-          onClick={(e) => {
-            e.preventDefault();
-            void extension.navigate(getPageId(crd));
-          }}
-        >
-          {title} ({objects.length})
-        </a>
-      </div>
-      <Renderer.Component.PieChart data={chartData} />
-    </>
-  );
-}
+};
