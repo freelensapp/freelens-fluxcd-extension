@@ -11,7 +11,7 @@ provides dashboards, detail views, cluster pages, and resource menus (reconcile,
 suspend, resume) for FluxCD v2 custom resources.
 
 - **Language**: TypeScript 7.x
-- **Runtime**: Freelens >= 2.0.0 (extension API v2)
+- **Runtime**: Freelens >= 2.2.0 (extension API v2)
 - **Toolchain**: Node.js 24.x, pnpm 12.x, yq 4.x and cosign 3.x (`mise.toml`
   with `mise.lock`; Node also in `.nvmrc`)
 - **Package manager**: pnpm 12.x (`packageManager`)
@@ -143,7 +143,7 @@ src/
   renderer/pages/available-version.tsx # Page that picks the first served API version of a kind
   renderer/pages/overview.tsx          # Overview page (pie chart per kind, FluxCD events)
   renderer/menus/                      # Resource menu items (reconcile, suspend, resume)
-  renderer/components/                 # Shared components (status, charts, YAML dump, error boundary, etc.)
+  renderer/components/                 # Shared components (status, charts, YAML dump, etc.)
   renderer/icons/                      # SVG icons
   renderer/utils.ts                    # Utility functions (getServedStore, getMaybeDetailsUrl, ...)
   common/                              # Code for both processes (none yet; its tsconfig.json only)
@@ -391,23 +391,19 @@ follow `getStats`.
   reads them as possibly `undefined`, without `as any`, and the Overview shows the charts without either. The
   preference is observable, so `OverviewStatuses`, which calls it, is an `observer` and switches while it is open.
   The charts stay as they were, and the statuses of a card are the categories of `getStats`, with colors of the theme.
-- Every page, details panel and menu item renders inside `ErrorBoundary` (`src/renderer/components/error-boundary.tsx`).
-  The host has a boundary around the main area of a cluster and around the whole cluster frame, but none around the
-  details drawer, which it renders as a portal, or around a menu item of an extension: an error there reaches the
-  boundary of the cluster frame and replaces the whole cluster view with the host's crash page. The boundary logs the
-  error with the extension's name and renders `ErrorPage` in place of a page or a details panel, and nothing in place
-  of a menu item; a details panel or a menu item renders again when the host passes a new object.
-  `clusterPages`, `kubeObjectDetailItems` and `kubeObjectMenuItems` are mapped through `withPageErrorBoundary`,
-  `withDetailsErrorBoundary` and `withMenuItemErrorBoundary`. They wrap the registration that `detailsFor` or
-  `menuItemFor` has already checked against its model class, so the type check stays, and an entry added to one of
-  the fields is wrapped too; `src/renderer/index.test.ts` checks that every registration is.
-- A `try`/`catch` around the body of a component, as the removed `withErrorPage` was, is no substitute for the
-  boundary. It catches only what the call of the function throws, and neither what a child throws when React renders
-  it nor what a callback throws when the host calls it from its own render (`renderTableContents`, `getItems`,
-  `customizeHeader` of `KubeObjectListLayout`). The boundary catches errors of rendering only: an error in an event
-  handler, such as `onClick` of a menu item, or in a promise does not reach it, so such code catches and reports its
-  own errors. `ErrorBoundary` is a class component of the host's React and not an `observer`, so it may read
-  `this.props` in `componentDidCatch` too.
+- The host renders every component the extension registers inside an error boundary of its own, from Freelens 2.2 on
+  (contract C6 of Freelens's `api.md`), so the extension wraps none and has no boundary of its own. An error a
+  component throws while React renders it, in a lifecycle method or in an effect, replaces that component alone, and
+  the host's UI around it stays: the host's error view, the one of `Renderer.Component.ErrorBoundary`, takes the place
+  of a page or a details panel, and nothing that of a menu item, a sidebar icon or another small slot. The host logs
+  the error with the extension's name, the field and the component stack. A details panel or a menu item that failed
+  renders again when the host passes a new `object`, a page when the host mounts it again.
+  - The boundary also catches what a callback such as `renderTableContents`, `getItems` or `customizeHeader` of
+    `KubeObjectListLayout` throws: the host calls it while it renders a component inside the extension's page.
+  - An error in an event handler, such as `onClick` of a menu item, or in asynchronous code does not reach a boundary,
+    so such code catches and reports its own errors (`patchObject` in `src/renderer/menus/patch-object.ts`).
+  - On a release before 2.2 the same error replaces the host's nearest boundary, for a details panel or a menu item the
+    whole cluster view, so `engines.freelens` does not admit one (`^2.2.0`).
 - SCSS modules get TypeScript declarations (`*.module.d.scss.ts`), written during the renderer build (see
   "CSS module declarations"). They are committed, because `pnpm type:check` runs without a build; commit the
   regenerated file with a change to its SCSS module. `pnpm clean:dts` removes them.
@@ -428,8 +424,8 @@ mechanism; this is the list to check a change against.
   production build of mobx leaves the field unobservable ("Decorators").
 - **`this.props` of an `@observer` class component in its own `render()`
   only.** A read in a `@computed` getter, or in a callback the host calls from
-  its own derivation, throws at runtime and crashes the page; only a jsdom
-  test shows it ("Decorators").
+  its own derivation, throws at runtime, and the host shows its error
+  view in place of the page; only a jsdom test shows it ("Decorators").
 - **No Node or Electron in renderer and common code.** They are `undefined` in
   the renderer. The build fails on an import, `pnpm type:check` on a global
   ("Process-specific settings").
@@ -443,12 +439,6 @@ mechanism; this is the list to check a change against.
   and `types`, and no declaration may load Node into the renderer or the DOM
   into main; otherwise a wrong API type-checks and is `undefined` at runtime.
   The environment tests fail on a leak ("TypeScript").
-- **Every page, details panel and menu item inside the error boundary.** A
-  registration that does not go through the three registration fields and
-  their wrappers has none, and a render error in it reaches the boundary of the
-  cluster frame and replaces the whole cluster view. A `try`/`catch` in the
-  component does not help: it misses what a child, or a callback that the host
-  calls from its own render, throws ("Renderer Components").
 - **No instance method on a KubeObject subclass.** The objects from the host
   do not have it, and the call throws. Nothing checks it
   ("CRD KubeObject Pattern").
@@ -876,14 +866,13 @@ freelensapp/freelens-example-extension. They attach to it with Playwright's
 Extension in Freelens Dev"), so they need no package of Freelens and no file
 of its checkout; Freelens dev is the only dependency, and it is not in
 `package.json`. `playwright` is a devDependency at the version of Freelens's
-catalog. The workflow runs a job for the oldest Freelens release tag of its matrix
-(`v2.0.0`) and each Flux version (see "Flux versions of the integration
-tests"), and one for each newer tag (`v2.1.0`) and the newest Flux version. A job builds the extension, checks out Freelens at the tag, starts
-`pnpm dev` there in the
-background under `xvfb-run`, with its output in a file and a fresh profile in
-`FREELENS_INTEGRATION_TESTING_DIR`, waits until the CDP endpoint answers, and
-runs `pnpm test:integration` here. A profile of Freelens dev syncs no
-kubeconfig by default, so the workflow seeds the fresh one with a single sync
+catalog. The workflow runs a job for each Freelens release tag of its matrix
+(`v2.2.0`) and each Flux version (see "Flux versions of the integration
+tests"). A job builds the extension, checks out Freelens at the tag, starts
+`pnpm dev` there in the background under `xvfb-run`, with its output in a file
+and a fresh profile in `FREELENS_INTEGRATION_TESTING_DIR`, waits until the CDP
+endpoint answers, and runs `pnpm test:integration` here. A profile of Freelens
+dev syncs no kubeconfig by default, so the workflow seeds the fresh one with a single sync
 entry, a file with the kind cluster alone, and the catalog lists that cluster
 and nothing else. Every test file is a session of its own on the one app, and
 fails on any error logged by either process:
@@ -895,8 +884,8 @@ fails on any error logged by either process:
   and of the Flux Operator, and one test object of each kind they have, and
   clicks through the extension's views of every such kind: the Overview shows
   the kind's chart with one object, the list page shows a row for the object,
-  its details show an item of the extension's panel and no error page of the
-  error boundary, with the object in the API version of its file, and the
+  its details show an item of the extension's panel and no error view of the
+  host's error boundary, with the object in the API version of its file, and the
   row's menu lists the
   extension's items of the kind, Reconcile and Suspend, Suspend only for
   Alert and Provider of `v1beta3` and `v1`, or none for
@@ -992,7 +981,12 @@ persistent `dev` task never ends, so the log would stay empty.
 The code the sessions share is in `integration/__tests__/extension-helpers.ts`:
 connecting to the app with the error collector, installing the extension,
 connecting and disconnecting the kind cluster, kubectl, and the selectors. Its
-name does not match `*.tests.ts`, so Vitest does not collect it.
+name does not match `*.tests.ts`, so Vitest does not collect it. The Extensions
+page lists the installed extensions as cards, and the helpers take the
+extension's card by its test id and by its heading, which shows the package
+name, or, for an extension with a name of its own in the marketplace, that
+name, with the package name in the heading's `title` attribute; the helpers
+match either.
 `integration/tsconfig.json` compiles the directory with Node and the DOM,
 because the callbacks of `page.evaluate` run in the page, and with the types
 of `@freelensapp/extensions`, which declare `globalThis.FreelensExtensionApi`
@@ -1224,8 +1218,8 @@ whose CRD is missing shows the "not available" page instead.
    `dist/`.
 2. On the Extensions page, enter the checkout's directory and press
    "Install". Freelens then asks whether to load the extension in place;
-   confirm that too. The table lists the extension as "in place, unverified"
-   and enabled.
+   confirm that too. The card of the extension shows it as enabled, with
+   the directory as its source in the collapsed details.
 3. A rebuild, by `pnpm build` or by `pnpm dev` of the extension, reloads it
    once in the root frame and once in each cluster frame.
 

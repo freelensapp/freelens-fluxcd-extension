@@ -8,7 +8,6 @@ const { observer } = MobxReact;
 const {
   Component: {
     KubeObjectListLayout,
-    Icon,
     KubeObjectAge,
     MaybeLink,
     NamespaceSelectBadge,
@@ -117,12 +116,7 @@ export class FluxCDEvents extends React.Component<FluxCDEventsProps> {
     }
 
     return {
-      info: (
-        <>
-          {info}
-          <Icon small material="help_outline" className="help-icon" tooltip={`Limited to ${eventStore.limit}`} />
-        </>
-      ),
+      info,
       title,
       ...headerPlaceholders,
     };

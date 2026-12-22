@@ -25,7 +25,7 @@ jobs:
       matrix:
         # The Freelens releases the extension supports, by their tags.
         freelens_version:
-          - v2.0.0
+          - v2.2.0
         # Every Flux version of integration/fixtures/flux-versions.yaml, which
         # has the CRDs and test objects of each; flux-versions.test.ts checks
         # that the lists match.
@@ -34,12 +34,6 @@ jobs:
           - v2.2.0
           - v2.3.0
           - v2.10.0
-        # A newer Freelens release runs against the newest Flux version only;
-        # the Flux versions cover the model versions, which do not depend on
-        # the Freelens release.
-        include:
-          - freelens_version: v2.1.0
-            flux_version: v2.10.0
 
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60

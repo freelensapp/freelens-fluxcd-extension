@@ -24,16 +24,17 @@ conditions, spec fields, and related objects displayed in the detail view.
 While the extension is enabled, these resources are left out of the Custom
 Resources tree of the sidebar, so each is listed once, under "FluxCD".
 Resource menus allow reconciling, suspending, and resuming FluxCD resources
-directly from the UI. On Freelens v2.1.0 and newer, the dashboard follows the
-Overview style preference (Preferences -> Personalization) and shows a card
-per resource kind in place of its pie chart when Cards is chosen.
+directly from the UI. The dashboard follows the Overview style preference
+(Preferences -> Personalization) and shows a card per resource kind in place
+of its pie chart when Cards is chosen.
 
 ![screenshot](docs/images/dashboard.png)
 
 ## Requirements
 
 - Kubernetes >= 1.24
-- Freelens >= 2.0.0 (for Freelens 1.x, use a 5.x release of this extension)
+- Freelens >= 2.2.0 (for Freelens 2.0 and 2.1, use release 6.2.0 of this
+  extension, and for Freelens 1.x, a 5.x release)
 - Flux >= v2.0.0, <= 2.10.x
 - flux-operator >= v0.6.0
 - kustomize-controller >= v1.0.0
@@ -143,8 +144,9 @@ Alternatively, open the following URL in the browser to install directly:
 
 Each [release](https://github.com/freelensapp/freelens-fluxcd-extension/releases)
 has the extension as `freelensapp-fluxcd-extension-<version>.tgz`, with its
-checksum in `freelensapp-fluxcd-extension-<version>.tgz.sha256`. Use a 6.x or
-later release with Freelens 2.x, and a 5.x release with Freelens 1.x.
+checksum in `freelensapp-fluxcd-extension-<version>.tgz.sha256`. Use the
+latest release with Freelens 2.2 or newer, release 6.2.0 with Freelens 2.0 and
+2.1, and a 5.x release with Freelens 1.x.
 
 - Enter the URL of the `.tgz` asset and press Install. Freelens downloads the
   `.tgz.sha256` next to it and checks the tarball against it.
