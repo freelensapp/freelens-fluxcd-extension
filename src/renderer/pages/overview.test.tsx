@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 
 import { Common, Renderer } from "@freelensapp/extensions";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { observable, runInAction } from "mobx";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { OverviewStatuses, type OverviewStatusesProps } from "./overview";
+import { Kustomization } from "../k8s/fluxcd/kustomize/kustomization-v1";
+import { Alert } from "../k8s/fluxcd/notification/alert-v1";
+import { FluxCDOverviewPage, OverviewStatuses, type OverviewStatusesProps } from "./overview";
 
 const { StatusCard } = Renderer.Component;
 const { getOverviewStyle } = Common.App.Preferences;
@@ -106,5 +108,105 @@ describe("OverviewStatuses", () => {
     act(() => runInAction(() => style.set("charts")));
     expect(chartTitles()).toEqual(["Kustomizations (2)", "Git Repositories (1)"]);
     expect(cardTitles()).toEqual([]);
+  });
+});
+
+describe("FluxCDOverviewPage", () => {
+  const { crdStore, namespaceStore } = Renderer.K8sApi;
+
+  type Store = ReturnType<typeof Kustomization.getStore>;
+  type LoadAllParams = NonNullable<Parameters<Store["loadAll"]>[0]>;
+
+  const fluxCrd = (kind: string, group: string) =>
+    ({ spec: { group, names: { kind, singular: kind.toLowerCase() } } }) as Renderer.K8sApi.CustomResourceDefinition;
+
+  const crds = [
+    fluxCrd("Kustomization", "kustomize.toolkit.fluxcd.io"),
+    fluxCrd("Alert", "notification.toolkit.fluxcd.io"),
+  ];
+
+  // A store that loads as the host's: a namespace in `refused` fails its list, which fails the whole load without
+  // `onLoadFailure`, and `loadAll` never rejects.
+  const fakeStore = (kind: string, apiGroup: string, refused: string[]) => {
+    const store = observable({ contextItems: [] as unknown[], loadErrors: [] as Error[] }, {}, { deep: false });
+    const subscribe = vi.fn(() => () => {});
+
+    return Object.assign(store, {
+      api: { kind, apiGroup, apiBase: `/apis/${apiGroup}/v1/${kind}` },
+      subscribe,
+      loadAll: ({ namespaces = [], onLoadFailure }: LoadAllParams) => {
+        const failed = namespaces.filter((namespace) => refused.includes(namespace));
+        const loaded = failed.length > 0 && !onLoadFailure ? [] : namespaces.filter((name) => !failed.includes(name));
+
+        runInAction(() => {
+          store.loadErrors = failed.map((namespace) => new Error(`${kind} refused in ${namespace}`));
+          store.contextItems = loaded.map(() => object("True"));
+        });
+
+        return Promise.resolve(undefined);
+      },
+    }) as unknown as Store;
+  };
+
+  const useNamespaces = (...names: string[]) =>
+    vi
+      .spyOn(namespaceStore, "items", "get")
+      .mockReturnValue(names.map((name) => ({ getName: () => name })) as typeof namespaceStore.items);
+
+  it("shows the objects of the namespaces it can list, and names the kinds with a refused one", async () => {
+    vi.spyOn(crdStore, "loadAll").mockResolvedValue(crds);
+    useNamespaces("a", "b", "c");
+    const kustomizations = fakeStore("Kustomization", "kustomize.toolkit.fluxcd.io", ["b"]);
+    vi.spyOn(Kustomization, "getStore").mockReturnValue(kustomizations);
+    vi.spyOn(Alert, "getStore").mockReturnValue(
+      fakeStore("Alert", "notification.toolkit.fluxcd.io", []) as unknown as ReturnType<typeof Alert.getStore>,
+    );
+
+    render(<FluxCDOverviewPage extension={extension} />);
+
+    await waitFor(() => expect(chartTitles()).toEqual(["Kustomizations (2)", "Alerts (3)"]));
+    expect(screen.getByRole("alert").textContent).toContain("Kustomizations");
+    expect(screen.getByRole("alert").textContent).not.toContain("Alerts");
+    await waitFor(() => expect(kustomizations.subscribe).toHaveBeenCalled());
+  });
+
+  it("names a kind that could not be loaded at all, which has no chart", async () => {
+    vi.spyOn(crdStore, "loadAll").mockResolvedValue(crds);
+    useNamespaces("a");
+    vi.spyOn(Kustomization, "getStore").mockReturnValue(
+      fakeStore("Kustomization", "kustomize.toolkit.fluxcd.io", ["a"]),
+    );
+
+    render(<FluxCDOverviewPage extension={extension} />);
+
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Kustomizations"));
+    expect(chartTitles()).toEqual([]);
+  });
+
+  it("tells namespaces that could not be loaded", async () => {
+    vi.spyOn(crdStore, "loadAll").mockResolvedValue(crds);
+    vi.spyOn(namespaceStore, "loadErrors", "get").mockReturnValue([new Error("refused")]);
+
+    render(<FluxCDOverviewPage extension={extension} />);
+
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Namespaces"));
+  });
+
+  it("tells definitions that could not be loaded from a cluster without any", async () => {
+    const loadAll = vi.spyOn(crdStore, "loadAll").mockResolvedValue(undefined);
+    vi.spyOn(crdStore, "loadErrors", "get").mockReturnValue([new Error("refused")]);
+
+    render(<FluxCDOverviewPage extension={extension} />);
+
+    expect(screen.getByText("Loading Flux components...")).toBeTruthy();
+    expect(await screen.findByText("The custom resource definitions could not be loaded: refused")).toBeTruthy();
+    // The host needs `failedLoading`, which `onLoadFailure` would leave false.
+    expect(loadAll.mock.calls[0]?.[0]?.onLoadFailure).toBeUndefined();
+
+    cleanup();
+    loadAll.mockResolvedValue([]);
+    render(<FluxCDOverviewPage extension={extension} />);
+
+    expect(await screen.findByText("The cluster has no custom resource definitions")).toBeTruthy();
   });
 });
