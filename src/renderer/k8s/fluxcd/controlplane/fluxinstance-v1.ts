@@ -6,10 +6,7 @@ import type { History, ResourceInventory } from "../types";
 type Condition = Renderer.K8sApi.Condition;
 
 export type DistributionVariant =
-  | "upstream-alpine"
-  | "enterprise-alpine"
-  | "enterprise-distroless"
-  | "enterprise-distroless-fips";
+  "upstream-alpine" | "enterprise-alpine" | "enterprise-distroless" | "enterprise-distroless-fips";
 
 export interface Distribution {
   version: string;
