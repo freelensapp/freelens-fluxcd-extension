@@ -1,0 +1,20 @@
+@use "../vars";
+
+.loadErrors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: vars.$gap;
+  margin: vars.$margin * 2 0;
+  padding: vars.$padding * 2;
+  background: var(--contentColor);
+}
+
+.icon {
+  color: var(--colorWarning);
+}
+
+.source {
+  color: var(--textColorAccent);
+  text-decoration: underline dotted;
+}

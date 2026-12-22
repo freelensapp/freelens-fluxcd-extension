@@ -251,6 +251,8 @@ export const Renderer = {
     // The host links the namespace to its selection.
     NamespaceSelectBadge: ({ namespace }: { namespace?: string }) =>
       React.createElement(React.Fragment, null, namespace),
+    // The host's filter of the selected namespaces.
+    NamespaceSelectFilter: () => null,
     // The host shows a notification and returns its disposer; a test spies on
     // the function it expects.
     Notifications: {
@@ -284,6 +286,8 @@ export const Renderer = {
           ),
         ),
       ),
+    // The host puts its content below the tabs.
+    TabLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
     Table: tablePart(),
     TableCell: tablePart("cell"),
     TableHead: tablePart(),
@@ -307,6 +311,24 @@ export const Renderer = {
       },
     },
     apiManager,
+    // Without a host there is nothing to load; a test spies on the members it
+    // needs.
+    crdStore: {
+      loadAll: () => Promise.resolve([]),
+      get loadErrors(): Error[] {
+        return [];
+      },
+    },
+    namespaceStore: {
+      get items(): unknown[] {
+        return [];
+      },
+      loadAll: () => Promise.resolve([]),
+      get loadErrors(): Error[] {
+        return [];
+      },
+      subscribe: () => () => {},
+    },
     configMapApi: coreResourceApi("configmaps"),
     secretsApi: coreResourceApi("secrets"),
     detailsFor,

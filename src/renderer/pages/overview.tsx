@@ -3,6 +3,7 @@ import * as MobxReact from "mobx-react";
 import { useCallback, useEffect, useState } from "react";
 import { FluxCDEvents } from "../components/fluxcd-events";
 import { InfoPage } from "../components/info-page";
+import { getLoadErrorMessage, LoadErrors } from "../components/load-errors";
 import { PieChart } from "../components/pie-chart";
 import { FluxCDStatusCard, type FluxCDStatusCardProps, isOverviewStyleCards } from "../components/status-card";
 import { ResourceSet as ResourceSet_v1 } from "../k8s/fluxcd/controlplane/resourceset-v1";
@@ -117,7 +118,9 @@ export interface FluxCDOverviewPageProps {
 }
 
 export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPageProps) => {
-  const [crds, setCrds] = useState<Renderer.K8sApi.CustomResourceDefinition[]>([]);
+  // Undefined until they are loaded.
+  const [crds, setCrds] = useState<Renderer.K8sApi.CustomResourceDefinition[]>();
+  const [crdsError, setCrdsError] = useState<string>();
   const [namespaces, setNamespaces] = useState<string[]>();
 
   // The page is an observer, so this is evaluated again when the host registers the APIs of the CRDs.
@@ -126,7 +129,7 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
 
   const getCrd = useCallback(
     (store: Renderer.K8sApi.KubeObjectStore) => {
-      return crds.find((crd) => crd.spec.names.kind === store.api.kind && crd.spec.group === store.api.apiGroup);
+      return crds?.find((crd) => crd.spec.names.kind === store.api.kind && crd.spec.group === store.api.apiGroup);
     },
     [crds],
   );
@@ -137,9 +140,16 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
     const watches: (() => void)[] = [];
 
     (async () => {
+      // `loadAll` never rejects: it resolves with undefined when the load fails. The definitions and the namespaces are
+      // loaded without `onLoadFailure`, which would leave `failedLoading` false: the host registers the APIs of the
+      // custom resources from the discovery of the cluster only while `crdStore.failedLoading` is true.
       const crdStore = Renderer.K8sApi.crdStore;
-      const crds = (await crdStore.loadAll()) || [];
+      const crds = await crdStore.loadAll();
       if (!isMounted) return;
+      if (!crds) {
+        setCrdsError(crdStore.loadErrors.map(getLoadErrorMessage).join("\n") || "unknown error");
+        return;
+      }
       setCrds(crds);
 
       const namespaceStore = Renderer.K8sApi.namespaceStore;
@@ -167,13 +177,12 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
     (async () => {
       for (const { store } of stores) {
         if (!store) continue;
-        try {
-          await store.loadAll({ namespaces, reqInit: { signal: abortController.signal } });
-          if (!isMounted) return;
-          watches.push(store.subscribe());
-        } catch {
-          // not loaded, as when the page is left while loading: no chart for this kind
-        }
+        // With `onLoadFailure` the store is loaded with every list that succeeds, and the error of a failed one, such
+        // as that of a namespace the user may not read, is in `store.loadErrors`, which `LoadErrors` shows. Without it
+        // the first failed list fails the whole load.
+        await store.loadAll({ namespaces, reqInit: { signal: abortController.signal }, onLoadFailure: () => {} });
+        if (!isMounted) return;
+        watches.push(store.subscribe());
       }
     })();
 
@@ -184,8 +193,16 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
     };
   }, [namespaces, storesKey]);
 
-  if (crds.length === 0) {
+  if (crdsError !== undefined) {
+    return <InfoPage message={`The custom resource definitions could not be loaded: ${crdsError}`} />;
+  }
+
+  if (!crds) {
     return <InfoPage message="Loading Flux components..." />;
+  }
+
+  if (crds.length === 0) {
+    return <InfoPage message="The cluster has no custom resource definitions" />;
   }
 
   return (
@@ -195,6 +212,13 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
           <h5>FluxCD Overview</h5>
           <NamespaceSelectFilter id="overview-namespace-select-filter-input" />
         </header>
+
+        <LoadErrors
+          sources={[
+            { title: "Namespaces", store: Renderer.K8sApi.namespaceStore },
+            ...stores.flatMap(({ title, store }) => (store ? [{ title, store }] : [])),
+          ]}
+        />
 
         <OverviewStatuses
           extension={extension}

@@ -143,7 +143,7 @@ src/
   renderer/pages/available-version.tsx # Page that picks the first served API version of a kind
   renderer/pages/overview.tsx          # Overview page (pie chart per kind, FluxCD events)
   renderer/menus/                      # Resource menu items (reconcile, suspend, resume)
-  renderer/components/                 # Shared components (status, charts, YAML dump, etc.)
+  renderer/components/                 # Shared components (status, charts, load errors, YAML dump, etc.)
   renderer/icons/                      # SVG icons
   renderer/utils.ts                    # Utility functions (getServedStore, getMaybeDetailsUrl, ...)
   common/                              # Code for both processes (none yet; its tsconfig.json only)
@@ -391,6 +391,15 @@ follow `getStats`.
   reads them as possibly `undefined`, without `as any`, and the Overview shows the charts without either. The
   preference is observable, so `OverviewStatuses`, which calls it, is an `observer` and switches while it is open.
   The charts stay as they were, and the statuses of a card are the categories of `getStats`, with colors of the theme.
+- The Overview loads each kind with `onLoadFailure`, so that a namespace whose list is refused costs only its own
+  objects: without it the first failed list fails the whole load. `KubeObjectStore.loadAll` never rejects, so a
+  `try`/`catch` around it catches nothing. The errors of the last load are in `store.loadErrors`, which `LoadErrors`
+  (`src/renderer/components/load-errors.tsx`) shows as one warning above the charts that names each such kind, as a
+  kind without any object loaded has no chart to mark. With every namespace of the cluster loaded, the host sends one
+  list for the cluster, so a user who may not list a kind cluster-wide gets none of its objects, and the warning.
+  - `crdStore` is loaded without `onLoadFailure`. With it `crdStore.failedLoading` would stay `false`, and only while it
+    is `true` does the host register the APIs of the custom resources from the discovery of the cluster, for a user who
+    may not list the definitions: the list pages of the extension would then show every kind as not available.
 - The host renders every component the extension registers inside an error boundary of its own, from Freelens 2.2 on
   (contract C6 of Freelens's `api.md`), so the extension wraps none and has no boundary of its own. An error a
   component throws while React renders it, in a lifecycle method or in an effect, replaces that component alone, and
