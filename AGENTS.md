@@ -141,7 +141,7 @@ src/
   renderer/components/details/         # Detail view components, grouped by controller
   renderer/pages/                      # Cluster page components, grouped by controller
   renderer/pages/available-version.tsx # Page that picks the first served API version of a kind
-  renderer/pages/overview.tsx          # Overview page (pie chart per kind, FluxCD events)
+  renderer/pages/overview.tsx          # Overview page (chart or card per kind, FluxCD events)
   renderer/menus/                      # Resource menu items (reconcile, suspend, resume)
   renderer/components/                 # Shared components (status, charts, load errors, YAML dump, etc.)
   renderer/icons/                      # SVG icons
@@ -337,7 +337,7 @@ follow `getStats`.
 ## Renderer Components
 
 - Detail views and pages are grouped by FluxCD controller (source, kustomize, helm, image, notification, controlplane).
-- Shared spec/status widgets live in `src/renderer/components/` (e.g. `status-history`, `status-inventory`, `status-artifact`, `pie-chart`, `yaml-dump`).
+- Shared spec/status widgets live in `src/renderer/components/` (e.g. `status-history`, `status-inventory`, `status-artifact`, `overview-status`, `yaml-dump`).
 - Pages, details and shared components import their CSS module for the class names only, with no `?inline` import and
   no `<style>` tag; the rules reach the page through `renderer.css`.
 - Layout comes from the component's own CSS module. The host has no flexbox utility classes (`flex`, `column`, `box`,
@@ -397,14 +397,14 @@ follow `getStats`.
   The item is then checked against the objects of every class in the list: a kind without `spec.suspend` in
   `specSuspendClasses` fails the type check. A version-specific component is registered with one call per class, as
   the details panels are; a list would pair it with the union of the classes.
-- The Overview follows the Overview style preference of Freelens v2.1.0 (contract C5 of Freelens's `api.md`): with
-  `"cards"` from `Common.App.Preferences.getOverviewStyle()` it shows a `Renderer.Component.StatusCard` per kind
-  (`FluxCDStatusCard` in `src/renderer/components/status-card.tsx`) in place of its `PieChart`, in a grid of columns at
-  least 200px wide, 16px apart, as the host lays out its own cards. Freelens v2.0.0 publishes neither
-  `getOverviewStyle` nor `StatusCard`, while the declaration types both as always present, so `isOverviewStyleCards`
-  reads them as possibly `undefined`, without `as any`, and the Overview shows the charts without either. The
-  preference is observable, so `OverviewStatuses`, which calls it, is an `observer` and switches while it is open.
-  The charts stay as they were, and the statuses of a card are the categories of `getStats`, with colors of the theme.
+- The Overview follows the Overview style preference of the host (contract C5 of Freelens's `api.md`): with `"cards"`
+  from `Common.App.Preferences.getOverviewStyle()` it shows a `Renderer.Component.StatusCard` per kind, and a
+  `Renderer.Component.StatusChart` otherwise, both from the props of `getStatusProps`
+  (`src/renderer/components/overview-status.ts`), whose statuses are the categories of `getStats` with colors of the
+  theme. The preference is observable, so `OverviewStatuses`, which reads it, is an `observer` and switches while it is
+  open. Both are laid out as the host lays out its own Overview: the charts, which draw no panel, share one in
+  `--contentColor`, without the border of a `Renderer.Component.Card`, which the header above and the events below do
+  not have either; the cards are panels and sit on the background of the page.
 - The Overview loads each kind with `onLoadFailure`, so that a namespace whose list is refused costs only its own
   objects: without it the first failed list fails the whole load. `KubeObjectStore.loadAll` never rejects, so a
   `try`/`catch` around it catches nothing. The errors of the last load are in `store.loadErrors`, which `LoadErrors`

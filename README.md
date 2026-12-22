@@ -26,7 +26,7 @@ Resources tree of the sidebar, so each is listed once, under "FluxCD".
 Resource menus allow reconciling, suspending, and resuming FluxCD resources
 directly from the UI. The dashboard follows the Overview style preference
 (Preferences -> Personalization) and shows a card per resource kind in place
-of its pie chart when Cards is chosen.
+of its chart when Cards is chosen.
 
 ![screenshot](docs/images/dashboard.png)
 

@@ -1,39 +1,23 @@
 @use "../vars";
 
-.overviewStatuses {
+// As the host lays out its own charts: they draw no panel of their own and share one, in columns of 180px.
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 180px);
+  justify-content: space-evenly;
+  gap: vars.$margin * 2 vars.$margin;
+  padding: vars.$padding * 2;
   background: var(--contentColor);
 }
 
-.statuses {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, 120px);
-  justify-content: space-evenly;
-  grid-gap: 8px;
-  padding: 16px;
-}
-
-// As the host lays out its own cards: columns at least 200px wide, 16px apart. The cards are panels in
-// `--contentColor` without a border, so they sit on the background of the page, 16px from the header and the events,
-// and not in a panel of their own, where they would show as one.
+// As the host lays out its own cards: columns at least 200px wide, 16px apart. Each card is a panel in
+// `--contentColor`, so they sit on the background of the page, 16px from the header and the events, and not in a panel
+// of their own.
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: vars.$margin * 2;
   margin: vars.$margin * 2 0;
-}
-
-.chartColumn {
-  display: flex;
-  flex-direction: column;
-  align-self: end;
-}
-
-.chartTitle {
-  color: var(--colorInfo);
-}
-
-.chartItem {
-  margin-bottom: 16px;
 }
 
 .fluxContent {

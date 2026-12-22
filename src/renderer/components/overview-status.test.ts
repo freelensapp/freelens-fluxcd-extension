@@ -1,13 +1,7 @@
-// @vitest-environment jsdom
+import { describe, expect, it, vi } from "vitest";
+import { getStats, getStatusProps } from "./overview-status";
 
-import { Renderer } from "@freelensapp/extensions";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { getStats, PieChart } from "./pie-chart";
-
-afterEach(() => {
-  cleanup();
-});
+import type { Renderer } from "@freelensapp/extensions";
 
 type StatsObject = Parameters<typeof getStats>[0][number];
 
@@ -195,18 +189,41 @@ describe("getStats", () => {
   });
 });
 
-describe("PieChart", () => {
-  it("opens the cluster page of the kind through the extension", () => {
-    const navigate = vi.fn(() => Promise.resolve());
-    const extension: Partial<Renderer.LensExtension> = { navigate };
-    const crd = {
-      spec: { names: { kind: "GitRepository", singular: "gitrepository" } },
-    } as Renderer.K8sApi.CustomResourceDefinition;
+describe("getStatusProps", () => {
+  const crd = {
+    spec: { names: { kind: "GitRepository", singular: "gitrepository" } },
+  } as Renderer.K8sApi.CustomResourceDefinition;
 
-    render(
-      <PieChart extension={extension as Renderer.LensExtension} title="Git Repositories" objects={[]} crd={crd} />,
-    );
-    fireEvent.click(screen.getByText("Git Repositories (0)"));
+  const navigate = vi.fn(() => Promise.resolve());
+  const extension = { navigate } as Partial<Renderer.LensExtension> as Renderer.LensExtension;
+
+  // A different count for each status, so that a status that takes the count of another fails.
+  const times = (count: number, data: Parameters<typeof object>[0]) =>
+    Array.from({ length: count }, () => object(data));
+  const objects = [
+    ...times(5, { status: readyCondition("True") }),
+    ...times(4, { status: readyCondition("False") }),
+    ...times(3, { status: readyCondition("Unknown") }),
+    ...times(2, { spec: { suspend: true } }),
+    ...times(1, {}),
+  ];
+
+  it("has the number of objects and the categories of getStats, with their tones and colors of the theme", () => {
+    expect(getStatusProps(extension, { title: "Git Repositories", crd, objects })).toMatchObject({
+      title: "Git Repositories",
+      total: 15,
+      statuses: [
+        { label: "Ready", count: 5, color: "var(--colorOk)", tone: "healthy" },
+        { label: "Not Ready", count: 4, color: "var(--colorError)", tone: "failing" },
+        { label: "In progress", count: 3, color: "var(--colorWarning)", tone: "neutral" },
+        { label: "Suspended", count: 2, color: "var(--colorInfo)", tone: "neutral" },
+        { label: "Unknown", count: 1, color: "var(--colorVague)", tone: "neutral" },
+      ],
+    });
+  });
+
+  it("opens the cluster page of the kind through the extension", () => {
+    getStatusProps(extension, { title: "Git Repositories", crd, objects: [] }).onClick?.();
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith("gitrepository");
   });
