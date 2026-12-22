@@ -11,8 +11,8 @@ interface PatchedObject {
 
 /**
  * Runs the patch of a menu item and shows a failure as an error notification that names the action, the kind and the
- * object. The patch runs in `onClick`, and an error in an event handler does not reach the error boundary, so the
- * returned promise never rejects.
+ * object. The patch runs in `onClick`, and an error in an event handler does not reach the error boundary of the
+ * host, so the returned promise never rejects.
  *
  * The host's API rejects a failed request with a `JsonApiErrorParsed`, which is no `Error` and whose `toString()`
  * gives the messages of the response.

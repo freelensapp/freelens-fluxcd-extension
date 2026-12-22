@@ -305,7 +305,6 @@ export const Renderer = {
       get contextItems(): unknown[] {
         return [];
       },
-      limit: 1000,
     },
     apiManager,
     configMapApi: coreResourceApi("configmaps"),
