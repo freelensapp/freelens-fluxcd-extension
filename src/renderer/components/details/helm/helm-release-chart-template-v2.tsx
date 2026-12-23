@@ -2,6 +2,7 @@ import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
 import { HelmRelease } from "../../../k8s/fluxcd/helm/helmrelease-v2";
 import { getHeight } from "../../../utils";
+import { BadgeBooleanInverted } from "../../badge-boolean-inverted";
 import { BadgeSuspended } from "../../badge-suspended";
 import { SecretRefCertificates } from "../../secret-ref-certificates";
 import styles from "./helm-release-details.module.scss";
@@ -9,7 +10,7 @@ import styles from "./helm-release-details.module.scss";
 const { observer } = MobxReact;
 
 const {
-  Component: { BadgeBoolean, CopyableMonacoEditor, DrawerItem, DrawerTitle, LinkToSecret, LinkToServiceAccount },
+  Component: { CopyableMonacoEditor, DrawerItem, DrawerTitle, LinkToSecret, LinkToServiceAccount },
 } = Renderer;
 
 /**
@@ -50,7 +51,7 @@ export const HelmReleaseOCIRepositoryTemplate = observer(({ object }: { object: 
         <LinkToSecret name={spec.proxySecretRef?.name} namespace={namespace} />
       </DrawerItem>
       <DrawerItem name="Insecure Container Registry" hidden={spec.insecure === undefined}>
-        <BadgeBoolean value={spec.insecure ?? false} />
+        <BadgeBooleanInverted value={spec.insecure ?? false} />
       </DrawerItem>
       <DrawerItem name="SemVer Filter" hidden={!spec.ref?.semverFilter}>
         {spec.ref?.semverFilter}

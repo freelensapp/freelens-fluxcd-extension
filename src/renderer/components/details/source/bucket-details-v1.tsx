@@ -3,6 +3,7 @@ import * as MobxReact from "mobx-react";
 import React from "react";
 import { Bucket } from "../../../k8s/fluxcd/source/bucket-v1";
 import { getHeight } from "../../../utils";
+import { BadgeBooleanInverted } from "../../badge-boolean-inverted";
 import { BadgeSuspended } from "../../badge-suspended";
 import { SecretRefCertificates } from "../../secret-ref-certificates";
 import { StatusArtifact } from "../../status-artifact";
@@ -12,7 +13,6 @@ const { observer } = MobxReact;
 
 const {
   Component: {
-    BadgeBoolean,
     CopyableMonacoEditor,
     DrawerItem,
     DrawerTitle,
@@ -46,7 +46,7 @@ export const BucketDetails: React.FC<Renderer.Component.KubeObjectDetailsProps<B
         {object.spec.prefix}
       </DrawerItem>
       <DrawerItem name="Insecure Endpoint" hidden={!object.spec.insecure}>
-        <BadgeBoolean value={object.spec.insecure} />
+        <BadgeBooleanInverted value={object.spec.insecure} />
       </DrawerItem>
       <DrawerItem name="Authentication Credentials" hidden={!object.spec.secretRef}>
         <LinkToSecret name={object.spec.secretRef?.name} namespace={namespace} />

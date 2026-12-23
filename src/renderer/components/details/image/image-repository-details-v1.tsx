@@ -2,6 +2,7 @@ import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
 import React from "react";
 import { ImageRepository } from "../../../k8s/fluxcd/image/imagerepository-v1";
+import { BadgeBooleanInverted } from "../../badge-boolean-inverted";
 import { BadgeSuspended } from "../../badge-suspended";
 import { CopyableValue } from "../../copyable-value";
 import { SecretRefCertificates } from "../../secret-ref-certificates";
@@ -10,7 +11,7 @@ import { SpecAccessFrom } from "../../spec-access-from";
 const { observer } = MobxReact;
 
 const {
-  Component: { BadgeBoolean, DrawerItem, DrawerTitle, DurationAbsoluteTimestamp, LinkToSecret, LinkToServiceAccount },
+  Component: { DrawerItem, DrawerTitle, DurationAbsoluteTimestamp, LinkToSecret, LinkToServiceAccount },
 } = Renderer;
 
 export const ImageRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetailsProps<ImageRepository>> = observer(
@@ -31,7 +32,7 @@ export const ImageRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetai
             {object.status?.canonicalImageName}
           </DrawerItem>
           <DrawerItem name="Insecure">
-            <BadgeBoolean value={!!object.spec.insecure} />
+            <BadgeBooleanInverted value={!!object.spec.insecure} />
           </DrawerItem>
           <DrawerItem name="Exclusion" hidden={!object.spec.exclusionList?.length}>
             {object.spec.exclusionList?.map((exclusion) => (

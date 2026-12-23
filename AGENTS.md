@@ -321,11 +321,15 @@ an annotation has the `Suspended` item of `isReconcileDisabled` in its details
 panel and no such column on its list page, where its `Condition` column
 already shows a suspended object. The `Suspended` column of the FluxReport
 list page is the number of objects that its reconcilers count as suspended.
-The badge shows `True` or `False` as the host's `BadgeBoolean`, with its
-colors inverted: `False` in the color of success, `True` in that of an error.
-It takes them from `getBooleanText` and `getBooleanClass` of the host, which
-Freelens v2.0.0 publishes, so that it follows the theme. The Suspend/Resume
-item names the action, not the state, and keeps its name.
+The Suspend/Resume item names the action, not the state, and keeps its name.
+
+A boolean whose `True` is the state to notice, that is, `Suspended` and every
+`spec.insecure`, is shown with `BadgeBooleanInverted`
+(`src/renderer/components/badge-boolean-inverted.tsx`), which `BadgeSuspended`
+uses, and any other with the `BadgeBoolean` of the host. Both show `True` or
+`False`; the inverted one has `False` in the color of success and `True` in
+that of an error. It takes them from `getBooleanText` and `getBooleanClass` of
+the host, which Freelens v2.0.0 publishes, so that it follows the theme.
 
 `getStats` counts an object without `status.conditions` as Unknown, except
 an object with nothing to reconcile, which is Ready unless it is suspended:
