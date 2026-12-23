@@ -424,8 +424,17 @@ follow `getStats`.
   objects: without it the first failed list fails the whole load. `KubeObjectStore.loadAll` never rejects, so a
   `try`/`catch` around it catches nothing. The errors of the last load are in `store.loadErrors`, which `LoadErrors`
   (`src/renderer/components/load-errors.tsx`) shows as one warning above the charts that names each such kind, as a
-  kind without any object loaded has no chart to mark. With every namespace of the cluster loaded, the host sends one
-  list for the cluster, so a user who may not list a kind cluster-wide gets none of its objects, and the warning.
+  kind without any object loaded has no chart to mark.
+  - The kinds are loaded without `namespaces`, as on the list pages: `loadAll` then takes the selected namespaces from
+    the context of the host, which falls back to the Accessible Namespaces of the cluster, to the namespaces it listed
+    and to that of the kubeconfig context. `namespaceStore.contextNamespaces` is not passed to `loadAll`: it has only the
+    selected or the loaded namespaces, so with none selected it is empty for a user who may not list the namespaces.
+  - A changed selection aborts the load, releases its watches and loads the kinds again. The effect is keyed on
+    `contextNamespaces` only while namespaces are selected (`areAllSelectedImplicitly` is `false`): with none selected
+    it has every namespace, and each created or deleted one would load everything again.
+  - With all namespaces selected, and no Accessible Namespaces set, the host sends one list for the cluster, so a user
+    who may not list a kind cluster-wide gets none of its objects, and the warning, until they select the namespaces
+    they may read.
   - `crdStore` is loaded without `onLoadFailure`. With it `crdStore.failedLoading` would stay `false`, and only while it
     is `true` does the host register the APIs of the custom resources from the discovery of the cluster, for a user who
     may not list the definitions: the list pages of the extension would then show every kind as not available.

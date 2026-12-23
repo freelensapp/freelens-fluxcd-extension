@@ -27,15 +27,16 @@
   height: 100%;
   overflow-y: auto;
 
+  // As the host lays out the header of its own Overview: the title on the left, the namespace selector on the right.
   header {
-    background: var(--contentColor);
-    position: relative;
+    display: flex;
+    align-items: center;
+    gap: vars.$padding * 2;
     padding: vars.$padding * 2;
-
-    text-align: center;
-    padding-bottom: 3em;
+    background: var(--contentColor);
 
     h5 {
+      flex: 1 0 0;
       color: var(--textColorPrimary);
     }
   }

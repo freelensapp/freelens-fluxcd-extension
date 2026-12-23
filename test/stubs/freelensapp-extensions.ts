@@ -348,6 +348,13 @@ export const Renderer = {
       get items(): unknown[] {
         return [];
       },
+      // Nothing is selected, which means all namespaces.
+      get contextNamespaces(): string[] {
+        return [];
+      },
+      get areAllSelectedImplicitly(): boolean {
+        return true;
+      },
       loadAll: () => Promise.resolve([]),
       get loadErrors(): Error[] {
         return [];
