@@ -10,14 +10,17 @@
 # place of <model>.yaml.
 #
 # The plain Kubernetes objects that the test objects refer to and the details
-# panels read, such as the ConfigMaps of `valuesFrom` and `substituteFrom`,
-# are in resources/, one object per file, and every file is in `resources`.
+# panels read, such as the ConfigMaps of `valuesFrom` and `substituteFrom` and
+# the Secrets of `certSecretRef`, are in resources/, one object per file, and
+# every file is in `resources`.
 # The session applies them for every Flux version, in the namespace of the
 # test objects, before the test objects.
 resources:
   - configmap-test-vars.yaml
   - configmap-test-values.yaml
+  - secret-test-ca.yaml
   - secret-test-image.yaml
+  - secret-test-registry-ca.yaml
 
 flux:
   v2.0.0:

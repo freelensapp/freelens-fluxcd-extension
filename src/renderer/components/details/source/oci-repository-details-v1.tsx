@@ -5,6 +5,7 @@ import { OCIRepository } from "../../../k8s/fluxcd/source/ocirepository-v1";
 import { getHeight } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
 import { CopyableValue } from "../../copyable-value";
+import { SecretRefCertificates } from "../../secret-ref-certificates";
 import { StatusArtifact } from "../../status-artifact";
 import styles from "./oci-repository-details.module.scss";
 
@@ -88,6 +89,8 @@ export const OCIRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
             }}
           />
         </DrawerItem>
+
+        <SecretRefCertificates secretRef={object.spec.certSecretRef} namespace={namespace} />
 
         {object.spec.ref && (
           <div>

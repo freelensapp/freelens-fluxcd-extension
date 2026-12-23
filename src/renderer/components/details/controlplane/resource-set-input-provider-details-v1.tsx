@@ -6,6 +6,7 @@ import { isReconcileDisabled } from "../../../k8s/fluxcd/utils";
 import { createEnumFromKeys } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
 import { CopyableValue } from "../../copyable-value";
+import { SecretRefCertificates } from "../../secret-ref-certificates";
 import { YamlDump } from "../../yaml-dump";
 import styles from "./resource-set-input-provider-details.module.scss";
 
@@ -132,6 +133,8 @@ export const ResourceSetInputProviderDetails: React.FC<
       >
         <BadgeBoolean value={object.spec.insecure ?? false} />
       </DrawerItem>
+
+      <SecretRefCertificates secretRef={object.spec.certSecretRef} namespace={namespace} />
 
       {object.spec.selectors && object.spec.selectors.length > 0 && (
         <div>

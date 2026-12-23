@@ -402,6 +402,12 @@ follow `getStats`.
   The item is then checked against the objects of every class in the list: a kind without `spec.suspend` in
   `specSuspendClasses` fails the type check. A version-specific component is registered with one call per class, as
   the details panels are; a list would pair it with the union of the classes.
+- The certificates of a `certSecretRef` are shown with `SecretRefCertificates`
+  (`src/renderer/components/secret-ref-certificates.tsx`), which reads the Secret and passes its data to
+  `Renderer.Component.SecretCertificates`. The host's component has a title of its own, "Certificates", so an item after
+  it reads as one of a certificate: it goes at the end of the section with the link to the Secret, and a panel with two
+  references, such as that of a `Bucket`, has it in both sections. A Secret that is missing or may not be read shows the
+  link alone.
 - The Overview follows the Overview style preference of the host (contract C5 of Freelens's `api.md`): with `"cards"`
   from `Common.App.Preferences.getOverviewStyle()` it shows a `Renderer.Component.StatusCard` per kind, and a
   `Renderer.Component.StatusChart` otherwise, both from the props of `getStatusProps`
@@ -1082,13 +1088,14 @@ not exist. Check an object with `kubectl apply --dry-run=server` against the
 CRDs of every Flux version that lists it.
 
 A reference whose object a details panel reads, such as the ConfigMaps and
-Secrets of `valuesFrom` and `postBuild.substituteFrom`, names an object that
-exists, so that the panel shows its contents. The views are a happy path, and
-for a missing object Chromium logs the 404 of the request as a console error,
-which fails the session. Such objects are plain Kubernetes objects with no
-model, so they are not in `objects/`, which has one file per model: they are
-in `integration/fixtures/resources`, one object per file, named after its
-kind and name (`configmap-test-values.yaml`), and the top-level `resources`
+Secrets of `valuesFrom` and `postBuild.substituteFrom` and the Secrets of
+`certSecretRef`, names an object that exists, so that the panel shows its
+contents. The views are a happy path, and for a missing object Chromium logs
+the 404 of the request as a console error, which fails the session. Such
+objects are plain Kubernetes objects with no model, so they are not in
+`objects/`, which has one file per model: they are in
+`integration/fixtures/resources`, one object per file, named after its kind
+and name (`configmap-test-values.yaml`), and the top-level `resources`
 list of the map names every file. The session applies them for every Flux
 version, in `integration-tests`, after it creates the namespace and before
 the test objects, and its teardown deletes them with the namespace.

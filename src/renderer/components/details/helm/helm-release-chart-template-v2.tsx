@@ -3,6 +3,7 @@ import * as MobxReact from "mobx-react";
 import { HelmRelease } from "../../../k8s/fluxcd/helm/helmrelease-v2";
 import { getHeight } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { SecretRefCertificates } from "../../secret-ref-certificates";
 import styles from "./helm-release-details.module.scss";
 
 const { observer } = MobxReact;
@@ -86,6 +87,8 @@ export const HelmReleaseOCIRepositoryTemplate = observer(({ object }: { object: 
           }}
         />
       </DrawerItem>
+
+      <SecretRefCertificates secretRef={spec.certSecretRef} namespace={namespace} />
     </div>
   );
 });

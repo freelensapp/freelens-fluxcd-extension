@@ -21,6 +21,8 @@ export interface HelmRepositoryInclude {
 export interface HelmRepositorySpec extends FluxCDKubeObjectSpecWithSuspend {
   url: string;
   secretRef?: LocalObjectReference;
+  // From source-controller v1.1.0 on.
+  certSecretRef?: LocalObjectReference;
   passCredentials?: boolean;
   interval: string;
   timeout?: string;

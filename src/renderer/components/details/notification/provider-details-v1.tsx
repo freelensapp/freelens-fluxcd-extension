@@ -3,6 +3,7 @@ import * as MobxReact from "mobx-react";
 import React from "react";
 import { Provider } from "../../../k8s/fluxcd/notification/provider-v1";
 import { BadgeSuspended } from "../../badge-suspended";
+import { SecretRefCertificates } from "../../secret-ref-certificates";
 
 const { observer } = MobxReact;
 
@@ -45,6 +46,8 @@ export const ProviderDetails: React.FC<Renderer.Component.KubeObjectDetailsProps
       <DrawerItem name="Commit Status Expression" hidden={!object.spec.commitStatusExpr}>
         {object.spec.commitStatusExpr}
       </DrawerItem>
+
+      <SecretRefCertificates secretRef={object.spec.certSecretRef} namespace={namespace} />
     </div>
   );
 });

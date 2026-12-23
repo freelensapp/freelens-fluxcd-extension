@@ -4,6 +4,7 @@ import React from "react";
 import { Bucket } from "../../../k8s/fluxcd/source/bucket-v1";
 import { getHeight } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { SecretRefCertificates } from "../../secret-ref-certificates";
 import { StatusArtifact } from "../../status-artifact";
 import styles from "./bucket-details.module.scss";
 
@@ -93,6 +94,11 @@ export const BucketDetails: React.FC<Renderer.Component.KubeObjectDetailsProps<B
           }}
         />
       </DrawerItem>
+      <DrawerItem name="Latest Artifact URL" hidden={!object.status?.url}>
+        {object.status?.url}
+      </DrawerItem>
+
+      <SecretRefCertificates secretRef={object.spec.certSecretRef} namespace={namespace} />
 
       {object.spec.sts && (
         <div>
@@ -105,11 +111,9 @@ export const BucketDetails: React.FC<Renderer.Component.KubeObjectDetailsProps<B
           <DrawerItem name="TLS Certificate" hidden={!object.spec.sts.certSecretRef}>
             <LinkToSecret name={object.spec.sts.certSecretRef?.name} namespace={namespace} />
           </DrawerItem>
+          <SecretRefCertificates secretRef={object.spec.sts.certSecretRef} namespace={namespace} />
         </div>
       )}
-      <DrawerItem name="Latest Artifact URL" hidden={!object.status?.url}>
-        {object.status?.url}
-      </DrawerItem>
 
       <StatusArtifact artifact={object.status?.artifact} />
     </div>

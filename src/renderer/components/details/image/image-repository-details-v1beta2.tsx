@@ -3,6 +3,7 @@ import * as MobxReact from "mobx-react";
 import React from "react";
 import { ImageRepository } from "../../../k8s/fluxcd/image/imagerepository-v1beta2";
 import { BadgeSuspended } from "../../badge-suspended";
+import { SecretRefCertificates } from "../../secret-ref-certificates";
 import { SpecAccessFrom } from "../../spec-access-from";
 
 const { observer } = MobxReact;
@@ -43,6 +44,8 @@ export const ImageRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetai
           </DrawerItem>
 
           <SpecAccessFrom accessFrom={object.spec.accessFrom} />
+
+          <SecretRefCertificates secretRef={object.spec.certSecretRef} namespace={namespace} />
 
           {object.status?.lastScanResult && (
             <div>

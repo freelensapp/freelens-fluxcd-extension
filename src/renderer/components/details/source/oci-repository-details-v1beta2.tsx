@@ -4,6 +4,7 @@ import React from "react";
 import { OCIRepository } from "../../../k8s/fluxcd/source/ocirepository-v1beta2";
 import { BadgeSuspended } from "../../badge-suspended";
 import { CopyableValue } from "../../copyable-value";
+import { SecretRefCertificates } from "../../secret-ref-certificates";
 import { StatusArtifact } from "../../status-artifact";
 
 const { observer } = MobxReact;
@@ -40,6 +41,8 @@ export const OCIRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
         <DrawerItem name="Insecure Container Registry" hidden={object.spec.insecure === undefined}>
           <BadgeBoolean value={object.spec.insecure} />
         </DrawerItem>
+
+        <SecretRefCertificates secretRef={object.spec.certSecretRef} namespace={namespace} />
 
         {object.spec.ref && (
           <div>

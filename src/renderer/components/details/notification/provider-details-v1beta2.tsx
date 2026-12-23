@@ -3,6 +3,7 @@ import * as MobxReact from "mobx-react";
 import React from "react";
 import { Provider } from "../../../k8s/fluxcd/notification/provider-v1beta2";
 import { BadgeSuspended } from "../../badge-suspended";
+import { SecretRefCertificates } from "../../secret-ref-certificates";
 
 const { observer } = MobxReact;
 
@@ -40,6 +41,8 @@ export const ProviderDetails: React.FC<Renderer.Component.KubeObjectDetailsProps
       <DrawerItem name="TLS Certificate" hidden={!object.spec.certSecretRef}>
         <LinkToSecret name={object.spec.certSecretRef?.name} namespace={namespace} />
       </DrawerItem>
+
+      <SecretRefCertificates secretRef={object.spec.certSecretRef} namespace={namespace} />
     </div>
   );
 });
