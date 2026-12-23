@@ -438,6 +438,13 @@ follow `getStats`.
   - `crdStore` is loaded without `onLoadFailure`. With it `crdStore.failedLoading` would stay `false`, and only while it
     is `true` does the host register the APIs of the custom resources from the discovery of the cluster, for a user who
     may not list the definitions: the list pages of the extension would then show every kind as not available.
+  - The page needs no definition, so for such a user it goes on with the namespaces and the kinds, and `LoadErrors`
+    names the definitions next to them. `getServedStore` leaves out the kinds that are not served, and the title and
+    the page of a kind come from the `crd` of its model class. Only a load that succeeds with no definition shows the
+    message for a cluster without any; a failed one resolves with `undefined`.
+  - The host registers the APIs from the discovery after the failed load, so the stores of the kinds can appear while
+    the page is open. The effect is keyed on the served stores too, and a new one starts the load of the kinds again,
+    as a changed selection does.
 - The host renders every component the extension registers inside an error boundary of its own, from Freelens 2.2 on
   (contract C6 of Freelens's `api.md`), so the extension wraps none and has no boundary of its own. An error a
   component throws while React renders it, in a lifecycle method or in an effect, replaces that component alone, and

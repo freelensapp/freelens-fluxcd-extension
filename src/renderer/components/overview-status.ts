@@ -82,24 +82,25 @@ export const getStats = (objects: StatsObject[]) => {
 };
 
 export interface KindStatus {
-  title: string;
-  crd: Renderer.K8sApi.CustomResourceDefinition;
+  /** The `crd` of a model class of the kind. */
+  crd: { title: string; singular: string };
   objects: StatsObject[];
 }
 
 /**
  * The props of the `StatusChart` or the `StatusCard` of a kind on the Overview, which take the same: the number of
  * objects and the categories of `getStats`, in the same order, each with a color of the theme. A click opens the
- * cluster page of the kind, whose id is the singular name of the kind.
+ * cluster page of the kind, whose id is the singular name of the kind. It comes from the model class, as the user may
+ * not be allowed to read the definition.
  */
 export const getStatusProps = (
   extension: Renderer.LensExtension,
-  { title, crd, objects }: KindStatus,
+  { crd, objects }: KindStatus,
 ): Renderer.Component.StatusCardProps => {
   const [ready, notReady, inProgress, suspended, unknown] = getStats(objects);
 
   return {
-    title,
+    title: crd.title,
     total: objects.length,
     statuses: [
       { label: "Ready", count: ready, color: "var(--colorOk)", tone: "healthy" },
@@ -108,6 +109,6 @@ export const getStatusProps = (
       { label: "Suspended", count: suspended, color: "var(--colorInfo)", tone: "neutral" },
       { label: "Unknown", count: unknown, color: "var(--colorVague)", tone: "neutral" },
     ],
-    onClick: () => void extension.navigate(crd.spec.names.singular),
+    onClick: () => void extension.navigate(crd.singular),
   };
 };
