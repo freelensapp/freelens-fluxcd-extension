@@ -21,6 +21,8 @@ panels for the FluxCD custom resources across the `fluxcd.controlplane.io`,
 `image.toolkit.fluxcd.io`, and `notification.toolkit.fluxcd.io` API groups.
 Each resource is accessible from the Freelens sidebar, with status
 conditions, spec fields, and related objects displayed in the detail view.
+The detail view also shows the certificates of a `certSecretRef`, and copies
+revisions, digests and images with a click.
 While the extension is enabled, these resources are left out of the Custom
 Resources tree of the sidebar, so each is listed once, under "FluxCD".
 Resource menus allow reconciling, suspending, and resuming FluxCD resources
@@ -28,7 +30,17 @@ directly from the UI. The dashboard follows the Overview style preference
 (Preferences -> Personalization) and shows a card per resource kind in place
 of its chart when Cards is chosen.
 
-![screenshot](docs/images/dashboard.png)
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/freelensapp/freelens-fluxcd-extension/main/docs/images/dashboard-dark.png"
+  >
+  <source
+    media="(prefers-color-scheme: light)"
+    srcset="https://raw.githubusercontent.com/freelensapp/freelens-fluxcd-extension/main/docs/images/dashboard.png"
+  >
+  <img alt="The FluxCD Overview in the Cards style" src="docs/images/dashboard.png">
+</picture>
 
 ## Requirements
 
@@ -36,7 +48,8 @@ of its chart when Cards is chosen.
 - Freelens >= 2.2.0 (for Freelens 2.0 and 2.1, use release 6.2.0 of this
   extension, and for Freelens 1.x, a 5.x release)
 - Flux >= v2.0.0, <= 2.10.x
-- flux-operator >= v0.6.0
+- flux-operator >= v0.6.0 (optional, for `FluxInstance` and `FluxReport`;
+  `ResourceSet` and `ResourceSetInputProvider` need v0.14.0)
 - kustomize-controller >= v1.0.0
 - helm-controller >= v0.35.0
 - image-automation-controller >= v0.35.0
@@ -109,11 +122,11 @@ Resources managed by the
 and
 [image-automation-controller](https://github.com/fluxcd/image-automation-controller).
 
-| API Version          | Kind                    | Short Name | Scope      | Description                                   |
-| -------------------- | ----------------------- | ---------- | ---------- | --------------------------------------------- |
-| v1beta2, v1          | `ImageRepository`       |            | Namespaced | Scans a container image repository for tags   |
-| v1beta2, v1          | `ImagePolicy`           |            | Namespaced | Selects the latest image based on a policy    |
-| v1beta1, v1beta2, v1 | `ImageUpdateAutomation` |            | Namespaced | Automates image updates committed back to Git |
+| API Version          | Kind                    | Short Name                 | Scope      | Description                                   |
+| -------------------- | ----------------------- | -------------------------- | ---------- | --------------------------------------------- |
+| v1beta2, v1          | `ImageRepository`       | `imgrepo`, `imagerepo`     | Namespaced | Scans a container image repository for tags   |
+| v1beta2, v1          | `ImagePolicy`           | `imgpol`, `imagepol`       | Namespaced | Selects the latest image based on a policy    |
+| v1beta1, v1beta2, v1 | `ImageUpdateAutomation` | `iua`, `imgupd`, `imgauto` | Namespaced | Automates image updates committed back to Git |
 
 ### notification.toolkit.fluxcd.io
 
@@ -324,7 +337,5 @@ Copyright (c) 2025-2026 Freelens Authors.
 
 Based on:
 
-- <https://github.com/appvia/lens-fluxcd-extension>
-- <https://github.com/okaufmann/lens-fluxcd-extension>
-  </content>
-  </invoke>
+- <https://github.com/appvia/lens-extension-fluxcd>
+- <https://github.com/okaufmann/lens-extension-fluxcd>
