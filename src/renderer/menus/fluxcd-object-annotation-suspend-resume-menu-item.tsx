@@ -48,13 +48,15 @@ export function FluxCDObjectAnnotationSuspendResumeMenuItem(props: FluxCDObjectA
       ),
     );
 
+  // source-watcher does not react to a change of its annotation, only to a new generation or a reconcile request, so
+  // Resume requests the reconciliation too, in the same patch.
   const resume = () =>
     patchObject("resume", object, () =>
       store.patch(
         object,
         {
           metadata: {
-            annotations: { [annotation]: "enabled" },
+            annotations: { [annotation]: "enabled", "reconcile.fluxcd.io/requestedAt": new Date().toISOString() },
           },
         },
         "merge",
