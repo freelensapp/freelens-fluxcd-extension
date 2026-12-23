@@ -2,6 +2,7 @@ import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
 import React from "react";
 import { ImageRepository } from "../../../k8s/fluxcd/image/imagerepository-v1beta2";
+import { BadgeBooleanInverted } from "../../badge-boolean-inverted";
 import { BadgeSuspended } from "../../badge-suspended";
 import { SecretRefCertificates } from "../../secret-ref-certificates";
 import { SpecAccessFrom } from "../../spec-access-from";
@@ -26,6 +27,9 @@ export const ImageRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetai
           <DrawerItem name="Interval">{object.spec.interval}</DrawerItem>
           <DrawerItem name="Timeout">{object.spec.timeout ?? object.spec.interval}</DrawerItem>
           <DrawerItem name="Image">{object.spec.image}</DrawerItem>
+          <DrawerItem name="Insecure">
+            <BadgeBooleanInverted value={!!object.spec.insecure} />
+          </DrawerItem>
           <DrawerItem name="Exclusion" hidden={!object.spec.exclusionList?.length}>
             {object.spec.exclusionList?.map((exclusion) => (
               <DrawerItem name="" key={exclusion}>
@@ -33,6 +37,7 @@ export const ImageRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetai
               </DrawerItem>
             ))}
           </DrawerItem>
+          <DrawerItem name="Authentication Provider">{object.spec.provider ?? "generic"}</DrawerItem>
           <DrawerItem name="Image Registry Credentials" hidden={!object.spec.secretRef}>
             <LinkToSecret name={object.spec.secretRef?.name} namespace={namespace} />
           </DrawerItem>

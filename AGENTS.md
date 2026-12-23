@@ -1080,12 +1080,13 @@ A file that several Flux versions list has only the fields that the oldest of
 their CRDs knows. The fields that only a newer Flux has go into a variant,
 `<model>.flux-<version>.yaml` (`kustomization-v1.flux-v2.10.0.yaml`): the
 same object, with the kind, API version and name of `<model>.yaml`, plus the
-new fields, and that Flux version lists it in place of `<model>.yaml`. The
-details panels hide an item whose field is missing, so a variant is what
-renders the items of the newer fields in the integration tests. A file that
-only one Flux version lists, and the objects of the Flux Operator, whose
-CRDs are the same for every Flux version, take the fields directly and have
-no variant. The objects need only be valid for the CRDs, and `status` stays
+new fields. The Flux version it names, the oldest one with these fields, lists
+it in place of `<model>.yaml`, and so does a newer one that picks the same
+model version. The details panels hide an item whose field is missing, so a
+variant is what renders the items of the newer fields in the integration
+tests. A file that only one Flux version lists, and the objects of the Flux
+Operator, whose CRDs are the same for every Flux version, take the fields
+directly and have no variant. The objects need only be valid for the CRDs, and `status` stays
 empty, so the items that come from it stay hidden. A reference that only
 links to an object, such as `sourceRef` or `dependsOn`, may name one that does
 not exist. Check an object with `kubectl apply --dry-run=server` against the

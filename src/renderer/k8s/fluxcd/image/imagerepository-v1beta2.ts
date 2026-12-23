@@ -10,6 +10,8 @@ export interface ScanResult {
   latestTags?: string[];
 }
 
+export type ImageRepositorySpecProvider = "generic" | "aws" | "azure" | "gcp";
+
 export interface ImageRepositorySpec extends FluxCDKubeObjectSpecWithSuspend {
   image?: string;
   interval: string;
@@ -20,6 +22,9 @@ export interface ImageRepositorySpec extends FluxCDKubeObjectSpecWithSuspend {
   suspend?: boolean;
   accessFrom?: AccessFrom;
   exclusionList?: string[];
+  provider?: ImageRepositorySpecProvider;
+  // From image-reflector-controller v0.31.0 on.
+  insecure?: boolean;
 }
 
 export interface ImageRepositoryStatus extends FluxCDKubeObjectStatus {

@@ -61,7 +61,7 @@ flux:
       - ocirepository-v1beta2.yaml
       - kustomization-v1.yaml
       - helmrelease-v2beta2.yaml
-      - imagerepository-v1beta2.yaml
+      - imagerepository-v1beta2.flux-v2.2.0.yaml
       - imagepolicy-v1beta2.yaml
       - imageupdateautomation-v1beta1.yaml
       - provider-v1beta3.yaml
@@ -83,7 +83,7 @@ flux:
       - ocirepository-v1beta2.yaml
       - kustomization-v1.yaml
       - helmrelease-v2.yaml
-      - imagerepository-v1beta2.yaml
+      - imagerepository-v1beta2.flux-v2.2.0.yaml
       - imagepolicy-v1beta2.yaml
       - imageupdateautomation-v1beta2.yaml
       - provider-v1beta3.yaml

@@ -2,7 +2,7 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { ImageRepository } from "../../../k8s/fluxcd/image/imagerepository-v1beta2";
+import { ImageRepository, type ImageRepositorySpec } from "../../../k8s/fluxcd/image/imagerepository-v1beta2";
 import { ImageRepositoryDetails } from "./image-repository-details-v1beta2";
 
 afterEach(() => {
@@ -11,12 +11,12 @@ afterEach(() => {
 
 type DetailsProps = Parameters<typeof ImageRepositoryDetails>[0];
 
-const imageRepository = (status: Record<string, unknown>) =>
+const imageRepository = (status: Record<string, unknown>, spec: Partial<ImageRepositorySpec> = {}) =>
   new ImageRepository({
     apiVersion: "image.toolkit.fluxcd.io/v1beta2",
     kind: "ImageRepository",
     metadata: { name: "podinfo", namespace: "fluxcd-test" },
-    spec: { image: "ghcr.io/stefanprodan/podinfo", interval: "5m" },
+    spec: { image: "ghcr.io/stefanprodan/podinfo", interval: "5m", ...spec },
     status,
   } as unknown as ConstructorParameters<typeof ImageRepository>[0]);
 
@@ -41,6 +41,20 @@ describe("ImageRepositoryDetails v1beta2", () => {
     renderDetails(imageRepository({}));
 
     expect(drawerItems()).toContain("Timeout: 5m");
+  });
+
+  it("shows the provider and whether the registry is insecure", () => {
+    renderDetails(imageRepository({}, { provider: "aws", insecure: true }));
+
+    expect(drawerItems()).toContain("Authentication Provider: aws");
+    expect(drawerItems()).toContain("Insecure: True");
+  });
+
+  it("shows the defaults of the provider and insecure", () => {
+    renderDetails(imageRepository({}));
+
+    expect(drawerItems()).toContain("Authentication Provider: generic");
+    expect(drawerItems()).toContain("Insecure: False");
   });
 
   it("lists the latest tags of a scan result", () => {
