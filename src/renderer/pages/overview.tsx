@@ -1,9 +1,9 @@
 import { Common, Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { FluxCDEvents } from "../components/fluxcd-events";
 import { InfoPage } from "../components/info-page";
-import { getLoadErrorMessage, LoadErrors } from "../components/load-errors";
+import { LoadErrors } from "../components/load-errors";
 import { getStatusProps, type KindStatus } from "../components/overview-status";
 import { ResourceSet as ResourceSet_v1 } from "../k8s/fluxcd/controlplane/resourceset-v1";
 import { ResourceSetInputProvider as ResourceSetInputProvider_v1 } from "../k8s/fluxcd/controlplane/resourcesetinputprovider-v1";
@@ -51,35 +51,36 @@ const {
 
 /**
  * The kinds with a chart, in the order of the charts, each with its classes ordered newest API version first. Only
- * the first version the cluster serves is used (see `getServedStore`).
+ * the first version the cluster serves is used (see `getServedStore`). The title and the page of a kind are the same
+ * for every version, and come from the `crd` of the newest one.
  */
 const kinds = [
-  { title: Kustomization_v1.crd.title, classes: [Kustomization_v1] },
-  { title: HelmRelease_v2.crd.title, classes: [HelmRelease_v2, HelmRelease_v2beta2, HelmRelease_v2beta1] },
-  { title: GitRepository_v1.crd.title, classes: [GitRepository_v1] },
+  { crd: Kustomization_v1.crd, classes: [Kustomization_v1] },
+  { crd: HelmRelease_v2.crd, classes: [HelmRelease_v2, HelmRelease_v2beta2, HelmRelease_v2beta1] },
+  { crd: GitRepository_v1.crd, classes: [GitRepository_v1] },
   {
-    title: HelmRepository_v1.crd.title,
+    crd: HelmRepository_v1.crd,
     classes: [HelmRepository_v1, HelmRepository_v1beta2],
   },
-  { title: HelmChart_v1.crd.title, classes: [HelmChart_v1, HelmChart_v1beta2] },
-  { title: Bucket_v1.crd.title, classes: [Bucket_v1, Bucket_v1beta2] },
-  { title: OCIRepository_v1.crd.title, classes: [OCIRepository_v1, OCIRepository_v1beta2] },
-  { title: ExternalArtifact_v1.crd.title, classes: [ExternalArtifact_v1] },
-  { title: ArtifactGenerator_v1beta1.crd.title, classes: [ArtifactGenerator_v1beta1] },
+  { crd: HelmChart_v1.crd, classes: [HelmChart_v1, HelmChart_v1beta2] },
+  { crd: Bucket_v1.crd, classes: [Bucket_v1, Bucket_v1beta2] },
+  { crd: OCIRepository_v1.crd, classes: [OCIRepository_v1, OCIRepository_v1beta2] },
+  { crd: ExternalArtifact_v1.crd, classes: [ExternalArtifact_v1] },
+  { crd: ArtifactGenerator_v1beta1.crd, classes: [ArtifactGenerator_v1beta1] },
   {
-    title: ImageRepository_v1.crd.title,
+    crd: ImageRepository_v1.crd,
     classes: [ImageRepository_v1, ImageRepository_v1beta2],
   },
-  { title: ImagePolicy_v1.crd.title, classes: [ImagePolicy_v1, ImagePolicy_v1beta2] },
+  { crd: ImagePolicy_v1.crd, classes: [ImagePolicy_v1, ImagePolicy_v1beta2] },
   {
-    title: ImageUpdateAutomation_v1.crd.title,
+    crd: ImageUpdateAutomation_v1.crd,
     classes: [ImageUpdateAutomation_v1, ImageUpdateAutomation_v1beta2, ImageUpdateAutomation_v1beta1],
   },
-  { title: Alert_v1.crd.title, classes: [Alert_v1, Alert_v1beta3, Alert_v1beta2] },
-  { title: Provider_v1.crd.title, classes: [Provider_v1, Provider_v1beta3, Provider_v1beta2] },
-  { title: Receiver_v1.crd.title, classes: [Receiver_v1] },
-  { title: ResourceSet_v1.crd.title, classes: [ResourceSet_v1] },
-  { title: ResourceSetInputProvider_v1.crd.title, classes: [ResourceSetInputProvider_v1] },
+  { crd: Alert_v1.crd, classes: [Alert_v1, Alert_v1beta3, Alert_v1beta2] },
+  { crd: Provider_v1.crd, classes: [Provider_v1, Provider_v1beta3, Provider_v1beta2] },
+  { crd: Receiver_v1.crd, classes: [Receiver_v1] },
+  { crd: ResourceSet_v1.crd, classes: [ResourceSet_v1] },
+  { crd: ResourceSetInputProvider_v1.crd, classes: [ResourceSetInputProvider_v1] },
 ];
 
 export interface OverviewStatusesProps {
@@ -97,7 +98,7 @@ export const OverviewStatuses = observer(({ extension, kinds }: OverviewStatuses
     return (
       <div className={styles.cards}>
         {kinds.map((kind) => (
-          <StatusCard key={kind.title} {...getStatusProps(extension, kind)} />
+          <StatusCard key={kind.crd.singular} {...getStatusProps(extension, kind)} />
         ))}
       </div>
     );
@@ -106,7 +107,7 @@ export const OverviewStatuses = observer(({ extension, kinds }: OverviewStatuses
   return (
     <div className={styles.charts}>
       {kinds.map((kind) => (
-        <StatusChart key={kind.title} {...getStatusProps(extension, kind)} />
+        <StatusChart key={kind.crd.singular} {...getStatusProps(extension, kind)} />
       ))}
     </div>
   );
@@ -117,27 +118,21 @@ export interface FluxCDOverviewPageProps {
 }
 
 export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPageProps) => {
-  // Undefined until they are loaded.
-  const [crds, setCrds] = useState<Renderer.K8sApi.CustomResourceDefinition[]>();
-  const [crdsError, setCrdsError] = useState<string>();
+  // Whether the cluster has definitions, undefined until their load has ended. A failed load does not tell, and the
+  // page then goes on as if there were some.
+  const [hasCrds, setHasCrds] = useState<boolean>();
   // True once the load of the namespaces has ended, also when it failed.
   const [namespacesLoaded, setNamespacesLoaded] = useState(false);
 
-  // The page is an observer, so this is evaluated again when the host registers the APIs of the CRDs.
-  const stores = kinds.map(({ title, classes }) => ({ title, store: getServedStore(classes) }));
+  // The page is an observer, so this is evaluated again when the host registers the APIs of the CRDs, or those from the
+  // discovery of the cluster after the definitions could not be loaded.
+  const stores = kinds.map(({ crd, classes }) => ({ crd, store: getServedStore(classes) }));
   const storesKey = stores.map(({ store }) => store?.api.apiBase ?? "").join(",");
 
   // The selected namespaces, observable too, and undefined while none is selected, which means all of them:
   // `contextNamespaces` then has every namespace of the cluster and changes with each created or deleted one.
-  const { namespaceStore } = Renderer.K8sApi;
+  const { crdStore, namespaceStore } = Renderer.K8sApi;
   const selectionKey = namespaceStore.areAllSelectedImplicitly ? undefined : namespaceStore.contextNamespaces.join(",");
-
-  const getCrd = useCallback(
-    (store: Renderer.K8sApi.KubeObjectStore) => {
-      return crds?.find((crd) => crd.spec.names.kind === store.api.kind && crd.spec.group === store.api.apiGroup);
-    },
-    [crds],
-  );
 
   useEffect(() => {
     let isMounted = true;
@@ -148,14 +143,9 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
       // `loadAll` never rejects: it resolves with undefined when the load fails. The definitions and the namespaces are
       // loaded without `onLoadFailure`, which would leave `failedLoading` false: the host registers the APIs of the
       // custom resources from the discovery of the cluster only while `crdStore.failedLoading` is true.
-      const crdStore = Renderer.K8sApi.crdStore;
       const crds = await crdStore.loadAll();
       if (!isMounted) return;
-      if (!crds) {
-        setCrdsError(crdStore.loadErrors.map(getLoadErrorMessage).join("\n") || "unknown error");
-        return;
-      }
-      setCrds(crds);
+      setHasCrds(crds?.length !== 0);
 
       await namespaceStore.loadAll({ namespaces: [], reqInit: { signal: abortController.signal } });
       if (!isMounted) return;
@@ -199,15 +189,11 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
     };
   }, [namespacesLoaded, selectionKey, storesKey]);
 
-  if (crdsError !== undefined) {
-    return <InfoPage message={`The custom resource definitions could not be loaded: ${crdsError}`} />;
-  }
-
-  if (!crds) {
+  if (hasCrds === undefined) {
     return <InfoPage message="Loading Flux components..." />;
   }
 
-  if (crds.length === 0) {
+  if (!hasCrds) {
     return <InfoPage message="The cluster has no custom resource definitions" />;
   }
 
@@ -221,22 +207,19 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
 
         <LoadErrors
           sources={[
+            { title: "Custom Resource Definitions", store: crdStore },
             { title: "Namespaces", store: namespaceStore },
-            ...stores.flatMap(({ title, store }) => (store ? [{ title, store }] : [])),
+            ...stores.flatMap(({ crd, store }) => (store ? [{ title: crd.title, store }] : [])),
           ]}
         />
 
         <OverviewStatuses
           extension={extension}
-          kinds={stores.flatMap(({ title, store }) => {
-            if (!store) return [];
-            const crd = getCrd(store);
-            if (!crd) return [];
+          kinds={stores.flatMap(({ crd, store }) => {
+            const objects = store?.contextItems;
+            if (!objects?.length) return [];
 
-            const objects = store.contextItems;
-            if (!objects.length) return [];
-
-            return [{ title, crd, objects }];
+            return [{ crd, objects }];
           })}
         />
 

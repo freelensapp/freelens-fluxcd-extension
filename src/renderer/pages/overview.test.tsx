@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 
 import { Common, Renderer } from "@freelensapp/extensions";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { observable, runInAction } from "mobx";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Kustomization } from "../k8s/fluxcd/kustomize/kustomization-v1";
 import { Alert } from "../k8s/fluxcd/notification/alert-v1";
+import { Receiver } from "../k8s/fluxcd/notification/receiver-v1";
+import { GitRepository } from "../k8s/fluxcd/source/gitrepository-v1";
 import { FluxCDOverviewPage, OverviewStatuses, type OverviewStatusesProps } from "./overview";
 
 afterEach(() => {
@@ -23,12 +25,9 @@ const object = (status: string) =>
     status: { conditions: [{ type: "Ready", status }] },
   }) as Objects[number];
 
-const crd = (kind: string, singular: string) =>
-  ({ spec: { names: { kind, singular } } }) as Renderer.K8sApi.CustomResourceDefinition;
-
 const kinds: OverviewStatusesProps["kinds"] = [
-  { title: "Kustomizations", crd: crd("Kustomization", "kustomization"), objects: [object("True"), object("False")] },
-  { title: "Git Repositories", crd: crd("GitRepository", "gitrepository"), objects: [object("True")] },
+  { crd: Kustomization.crd, objects: [object("True"), object("False")] },
+  { crd: GitRepository.crd, objects: [object("True")] },
 ];
 
 const extension = {
@@ -92,13 +91,8 @@ describe("FluxCDOverviewPage", () => {
   type Store = ReturnType<typeof Kustomization.getStore>;
   type LoadAllParams = NonNullable<Parameters<Store["loadAll"]>[0]>;
 
-  const fluxCrd = (kind: string, group: string) =>
-    ({ spec: { group, names: { kind, singular: kind.toLowerCase() } } }) as Renderer.K8sApi.CustomResourceDefinition;
-
-  const crds = [
-    fluxCrd("Kustomization", "kustomize.toolkit.fluxcd.io"),
-    fluxCrd("Alert", "notification.toolkit.fluxcd.io"),
-  ];
+  // The page only tells whether there are any.
+  const crds = [{} as Renderer.K8sApi.CustomResourceDefinition];
 
   // The namespaces as the host has them: those it listed, those the user selected, and that of the kubeconfig context.
   const cluster = observable({ listed: [] as string[], selected: [] as string[], kubeconfig: [] as string[] });
@@ -261,21 +255,81 @@ describe("FluxCDOverviewPage", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Namespaces"));
   });
 
-  it("tells definitions that could not be loaded from a cluster without any", async () => {
-    const loadAll = vi.spyOn(crdStore, "loadAll").mockResolvedValue(undefined);
-    vi.spyOn(crdStore, "loadErrors", "get").mockReturnValue([new Error("refused")]);
+  describe("when the definitions cannot be loaded", () => {
+    const refuseDefinitions = () => {
+      vi.spyOn(crdStore, "loadErrors", "get").mockReturnValue([new Error("refused")]);
+      return vi.spyOn(crdStore, "loadAll").mockResolvedValue(undefined);
+    };
+
+    it("shows the served kinds, names the definitions in the warning, and opens the page of a kind", async () => {
+      const loadDefinitions = refuseDefinitions();
+      useNamespaces({ kubeconfig: ["a"] });
+      useKustomizations();
+
+      render(<FluxCDOverviewPage extension={extension} />);
+
+      await waitFor(() => expect(chartTitles()).toEqual(["Kustomizations (1)"]));
+      expect(screen.getByRole("alert").textContent).toContain("Custom Resource Definitions");
+      expect(screen.queryByText("The cluster has no custom resource definitions")).toBeNull();
+      // The host needs `failedLoading`, which `onLoadFailure` would leave false.
+      expect(loadDefinitions.mock.calls[0]?.[0]?.onLoadFailure).toBeUndefined();
+
+      fireEvent.click(screen.getByRole("button", { name: "Kustomizations (1)" }));
+      expect(extension.navigate).toHaveBeenCalledExactlyOnceWith("kustomization");
+    });
+
+    it("loads the kinds once their stores appear, and ends the previous load and its watches", async () => {
+      refuseDefinitions();
+      useNamespaces({ kubeconfig: ["a"] });
+      const kustomizations = fakeStore("Kustomization", "kustomize.toolkit.fluxcd.io");
+      const alerts = fakeStore("Alert", "notification.toolkit.fluxcd.io");
+      const receivers = fakeStore("Receiver", "notification.toolkit.fluxcd.io");
+      // Observable, as the host's API registry, where `getStore()` finds no store before the discovery.
+      const served = observable.set<unknown>([], { deep: false });
+      const getStore = (store: unknown) => () => {
+        if (!served.has(store)) throw new Error("not served");
+        return store as never;
+      };
+      vi.spyOn(Kustomization, "getStore").mockImplementation(getStore(kustomizations));
+      vi.spyOn(Alert, "getStore").mockImplementation(getStore(alerts));
+      vi.spyOn(Receiver, "getStore").mockImplementation(getStore(receivers));
+      // The first load of the alerts is still running when the last store appears.
+      const firstLoad = Promise.withResolvers<undefined>();
+      alerts.loadAll.mockReturnValueOnce(firstLoad.promise);
+
+      render(<FluxCDOverviewPage extension={extension} />);
+
+      await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Custom Resource Definitions"));
+      expect(chartTitles()).toEqual([]);
+
+      act(() => runInAction(() => [kustomizations, alerts].forEach((store) => served.add(store))));
+
+      await waitFor(() => expect(alerts.loadAll).toHaveBeenCalledTimes(1));
+      expect(chartTitles()).toEqual(["Kustomizations (1)"]);
+      expect(kustomizations.subscribe).toHaveBeenCalledTimes(1);
+      const signal = alerts.loadAll.mock.calls[0]?.[0].reqInit?.signal;
+      expect(signal?.aborted).toBe(false);
+
+      act(() => runInAction(() => served.add(receivers)));
+
+      expect(signal?.aborted).toBe(true);
+      expect(kustomizations.unsubscribe).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(chartTitles()).toEqual(["Kustomizations (1)", "Alerts (1)", "Receivers (1)"]));
+      await waitFor(() => expect(receivers.subscribe).toHaveBeenCalledTimes(1));
+
+      // The aborted load starts no watch.
+      await act(async () => firstLoad.resolve(undefined));
+      expect(alerts.subscribe).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("tells a cluster without definitions", async () => {
+    vi.spyOn(crdStore, "loadAll").mockResolvedValue([]);
 
     render(<FluxCDOverviewPage extension={extension} />);
 
     expect(screen.getByText("Loading Flux components...")).toBeTruthy();
-    expect(await screen.findByText("The custom resource definitions could not be loaded: refused")).toBeTruthy();
-    // The host needs `failedLoading`, which `onLoadFailure` would leave false.
-    expect(loadAll.mock.calls[0]?.[0]?.onLoadFailure).toBeUndefined();
-
-    cleanup();
-    loadAll.mockResolvedValue([]);
-    render(<FluxCDOverviewPage extension={extension} />);
-
     expect(await screen.findByText("The cluster has no custom resource definitions")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

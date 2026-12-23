@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { GitRepository } from "../k8s/fluxcd/source/gitrepository-v1";
 import { getStats, getStatusProps } from "./overview-status";
 
 import type { Renderer } from "@freelensapp/extensions";
@@ -190,10 +191,6 @@ describe("getStats", () => {
 });
 
 describe("getStatusProps", () => {
-  const crd = {
-    spec: { names: { kind: "GitRepository", singular: "gitrepository" } },
-  } as Renderer.K8sApi.CustomResourceDefinition;
-
   const navigate = vi.fn(() => Promise.resolve());
   const extension = { navigate } as Partial<Renderer.LensExtension> as Renderer.LensExtension;
 
@@ -209,7 +206,7 @@ describe("getStatusProps", () => {
   ];
 
   it("has the number of objects and the categories of getStats, with their tones and colors of the theme", () => {
-    expect(getStatusProps(extension, { title: "Git Repositories", crd, objects })).toMatchObject({
+    expect(getStatusProps(extension, { crd: GitRepository.crd, objects })).toMatchObject({
       title: "Git Repositories",
       total: 15,
       statuses: [
@@ -223,7 +220,7 @@ describe("getStatusProps", () => {
   });
 
   it("opens the cluster page of the kind through the extension", () => {
-    getStatusProps(extension, { title: "Git Repositories", crd, objects: [] }).onClick?.();
+    getStatusProps(extension, { crd: GitRepository.crd, objects: [] }).onClick?.();
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith("gitrepository");
   });
