@@ -301,7 +301,10 @@ Resume to `enabled`: `fluxcd.controlplane.io/reconcile`
 (`fluxOperatorReconcileAnnotation` in `controlplane/types.ts`) for the Flux
 Operator kinds, `source.extensions.fluxcd.io/reconcile`
 (`sourceWatcherReconcileAnnotation` in `artifactgenerator-v1beta1.ts`) for
-`ArtifactGenerator`. A kind with neither gets no Suspend/Resume item.
+`ArtifactGenerator`. Resume also sets `reconcile.fluxcd.io/requestedAt` in the
+same patch: source-watcher does not react to a change of its annotation alone,
+so a resumed `ArtifactGenerator` would otherwise wait for a change of a source.
+A kind with neither gets no Suspend/Resume item.
 
 The Overview chart and the condition badge show an object as suspended by
 its `spec.suspend`, the `suspend` argument of `getConditionText` and

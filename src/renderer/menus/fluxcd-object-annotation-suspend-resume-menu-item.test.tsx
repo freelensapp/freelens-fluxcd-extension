@@ -10,6 +10,7 @@ import {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -48,20 +49,29 @@ describe("FluxCDObjectAnnotationSuspendResumeMenuItem", () => {
     },
   );
 
-  it("resumes an object whose annotation is disabled by setting it to enabled", () => {
-    const patch = serveStore();
-    const annotation = "source.extensions.fluxcd.io/reconcile";
-    const item = object({ [annotation]: "disabled" });
+  // source-watcher ignores a change of its annotation alone, so without the request nothing reconciles the object.
+  it.each(["fluxcd.controlplane.io/reconcile", "source.extensions.fluxcd.io/reconcile"])(
+    "resumes an object whose %s is disabled by setting it to enabled and requesting a reconciliation",
+    (annotation) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-11-01T12:00:00.000Z"));
+      const patch = serveStore();
+      const item = object({ [annotation]: "disabled" });
 
-    renderItem(item, annotation);
-    fireEvent.click(screen.getByText("Resume"));
+      renderItem(item, annotation);
+      fireEvent.click(screen.getByText("Resume"));
 
-    expect(patch).toHaveBeenCalledExactlyOnceWith(
-      item,
-      { metadata: { annotations: { [annotation]: "enabled" } } },
-      "merge",
-    );
-  });
+      expect(patch).toHaveBeenCalledExactlyOnceWith(
+        item,
+        {
+          metadata: {
+            annotations: { [annotation]: "enabled", "reconcile.fluxcd.io/requestedAt": "2026-11-01T12:00:00.000Z" },
+          },
+        },
+        "merge",
+      );
+    },
+  );
 
   // As IsDisabled of source-watcher and the Flux Operator: only `disabled`, in any case, suspends the object.
   it.each(["Disabled", "DISABLED"])("resumes an object whose annotation is %s", (value) => {
