@@ -30,7 +30,13 @@ directly from the UI. The dashboard follows the Overview style preference
 (Preferences -> Personalization) and shows a card per resource kind in place
 of its chart when Cards is chosen.
 
-![screenshot](docs/images/dashboard.png)
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/freelensapp/freelens-fluxcd-extension/main/docs/images/dashboard-dark.png"
+  >
+  <img alt="The FluxCD Overview in the Cards style" src="docs/images/dashboard.png">
+</picture>
 
 ## Requirements
 
