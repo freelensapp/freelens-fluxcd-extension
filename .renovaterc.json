@@ -153,6 +153,11 @@
       "matchDepNames": ["npm"],
       "matchUpdateTypes": ["major"],
       "enabled": false
+    },
+    {
+      "description": "The releases of Flux and of the Flux Operator that the extension follows: .versions.env has the ones whose API the models and the test objects are checked against. The pull request announces a release: what it changes for the extension goes on its branch, or in a pull request of its own, and the new version is merged with it or after it, never before.",
+      "matchFileNames": [".versions.env"],
+      "addLabels": ["upstream"]
     }
   ],
   "customDatasources": {
@@ -204,6 +209,16 @@
       "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/", "/^\\.trunk/trunk.yaml$/", "/^\\.tool-versions$/"],
       "matchStrings": [
         "(\\s+|.*?@)(?<currentValue>\\S+?)!?\\s*#\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(\\s+versioning=(?<versioning>\\S+))?(\\s+registryUrl=(?<registryUrl>\\S+))?\\s*\\n"
+      ],
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
+    },
+    {
+      "description": "Renovate hints in a comment before a variable *_VERSION of .versions.env.",
+      "customType": "regex",
+      "extractVersionTemplate": "^v?(?<version>.*)$",
+      "managerFilePatterns": ["/^\\.versions\\.env$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s+datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(\\s+versioning=(?<versioning>\\S+))?\\s*\\n[A-Z0-9_]+_VERSION=(?<currentValue>\\S+)"
       ],
       "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
     }

@@ -97,8 +97,8 @@ pnpm type:check:environments   # Environment tests
 # Linting & formatting
 pnpm biome:check          # TypeScript/TSX, JS, JSON, CSS, SCSS, HTML, YAML, Markdown (biome)
 pnpm biome:fix            # Auto-fix the formats above
-pnpm trunk:check          # TOML, shell, workflows, yamllint, and Biome again (changed files)
-pnpm trunk:fix            # Auto-fix TOML, shell, and the Biome formats
+pnpm trunk:check          # TOML, shell, dotenv, workflows, yamllint, and Biome again (changed files)
+pnpm trunk:fix            # Auto-fix TOML, shell, dotenv, and the Biome formats
 pnpm lint:check           # Alias for biome:check
 pnpm lint:fix             # Alias for biome:fix
 
@@ -1129,6 +1129,16 @@ Two checks keep this complete:
   in another version than its file's, that is, when the map lists an object
   in a version the page does not pick on that Flux.
 
+`.versions.env` has the newest releases of Flux and of the Flux Operator that the
+extension is checked against, for Renovate alone; nothing reads it. A pull
+request of Renovate that raises one, labelled `upstream`, announces a release.
+Compare the Go types and the CRDs of its controllers with the models, and look
+for a new kind, API version or field. What it needs goes on the branch of that
+pull request, or in one of its own that is merged first, so that the file never
+names a release that nobody has looked at. The map does not have to follow it:
+its newest entry moves when the release changes the CRDs, and `fluxOperator`
+likewise.
+
 The supported range is Flux v2.0.0 and newer. A new Flux that adds an API
 version, or makes one the newest of its kind, goes into the map with its
 objects; the newest entry follows the newest Flux the extension supports.
@@ -1323,7 +1333,7 @@ console.
 ## Code Style
 
 - **Biome** formats **TypeScript/TSX, JS, JSON, CSS, SCSS, HTML, YAML, Markdown**: double quotes, semicolons, trailing commas, 2-space indent, 120 char line width — use `pnpm biome:fix`
-- **Trunk** formats **TOML and shell scripts**, and runs the linters for formats not covered by Biome (yamllint, actionlint, shellcheck) — use `pnpm trunk:fix`
+- **Trunk** formats **TOML, shell scripts and dotenv files** (`.versions.env`), and runs the linters for formats not covered by Biome (yamllint, actionlint, shellcheck) — use `pnpm trunk:fix`
 - Import order (enforced by biome organizeImports): built-in modules → `@freelensapp/**` → packages → relative paths
 - **No emoji** in Markdown files (`.md`), comments, or any source code
 
