@@ -120,11 +120,17 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
   // Undefined until they are loaded.
   const [crds, setCrds] = useState<Renderer.K8sApi.CustomResourceDefinition[]>();
   const [crdsError, setCrdsError] = useState<string>();
-  const [namespaces, setNamespaces] = useState<string[]>();
+  // True once the load of the namespaces has ended, also when it failed.
+  const [namespacesLoaded, setNamespacesLoaded] = useState(false);
 
   // The page is an observer, so this is evaluated again when the host registers the APIs of the CRDs.
   const stores = kinds.map(({ title, classes }) => ({ title, store: getServedStore(classes) }));
   const storesKey = stores.map(({ store }) => store?.api.apiBase ?? "").join(",");
+
+  // The selected namespaces, observable too, and undefined while none is selected, which means all of them:
+  // `contextNamespaces` then has every namespace of the cluster and changes with each created or deleted one.
+  const { namespaceStore } = Renderer.K8sApi;
+  const selectionKey = namespaceStore.areAllSelectedImplicitly ? undefined : namespaceStore.contextNamespaces.join(",");
 
   const getCrd = useCallback(
     (store: Renderer.K8sApi.KubeObjectStore) => {
@@ -151,12 +157,11 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
       }
       setCrds(crds);
 
-      const namespaceStore = Renderer.K8sApi.namespaceStore;
       await namespaceStore.loadAll({ namespaces: [], reqInit: { signal: abortController.signal } });
       if (!isMounted) return;
       watches.push(namespaceStore.subscribe());
 
-      setNamespaces(namespaceStore.items.map((ns) => ns.getName()));
+      setNamespacesLoaded(true);
     })();
 
     return () => {
@@ -167,7 +172,7 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
   }, []);
 
   useEffect(() => {
-    if (!namespaces) return;
+    if (!namespacesLoaded) return;
 
     let isMounted = true;
     const abortController = new AbortController();
@@ -176,10 +181,12 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
     (async () => {
       for (const { store } of stores) {
         if (!store) continue;
+        // Without `namespaces` the host loads the selected ones, or, with none selected, the Accessible Namespaces of the
+        // cluster, those it listed, or that of the kubeconfig context, in this order.
         // With `onLoadFailure` the store is loaded with every list that succeeds, and the error of a failed one, such
         // as that of a namespace the user may not read, is in `store.loadErrors`, which `LoadErrors` shows. Without it
         // the first failed list fails the whole load.
-        await store.loadAll({ namespaces, reqInit: { signal: abortController.signal }, onLoadFailure: () => {} });
+        await store.loadAll({ reqInit: { signal: abortController.signal }, onLoadFailure: () => {} });
         if (!isMounted) return;
         watches.push(store.subscribe());
       }
@@ -190,7 +197,7 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
       abortController.abort();
       watches.forEach((w) => w());
     };
-  }, [namespaces, storesKey]);
+  }, [namespacesLoaded, selectionKey, storesKey]);
 
   if (crdsError !== undefined) {
     return <InfoPage message={`The custom resource definitions could not be loaded: ${crdsError}`} />;
@@ -214,7 +221,7 @@ export const FluxCDOverviewPage = observer(({ extension }: FluxCDOverviewPagePro
 
         <LoadErrors
           sources={[
-            { title: "Namespaces", store: Renderer.K8sApi.namespaceStore },
+            { title: "Namespaces", store: namespaceStore },
             ...stores.flatMap(({ title, store }) => (store ? [{ title, store }] : [])),
           ]}
         />
