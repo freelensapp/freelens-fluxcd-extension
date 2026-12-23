@@ -5,6 +5,7 @@ import { fluxOperatorReconcileAnnotation } from "../../../k8s/fluxcd/controlplan
 import { isReconcileDisabled } from "../../../k8s/fluxcd/utils";
 import { createEnumFromKeys } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { YamlDump } from "../../yaml-dump";
 import styles from "./resource-set-input-provider-details.module.scss";
 
@@ -106,7 +107,7 @@ export const ResourceSetInputProviderDetails: React.FC<
       </DrawerItem>
 
       <DrawerItem name="Last Exported Revision" hidden={!object.status?.lastExportedRevision}>
-        {object.status?.lastExportedRevision}
+        <CopyableValue value={object.status?.lastExportedRevision} />
       </DrawerItem>
 
       <DrawerTitle>Provider Configuration</DrawerTitle>

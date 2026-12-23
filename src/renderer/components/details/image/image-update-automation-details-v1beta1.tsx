@@ -11,7 +11,7 @@ import styles from "./image-update-automation-details.module.scss";
 const { observer } = MobxReact;
 
 const {
-  Component: { DrawerItem, DrawerTitle, MonacoEditor, LinkToObject, LinkToSecret },
+  Component: { CopyableMonacoEditor, DrawerItem, DrawerTitle, LinkToObject, LinkToSecret },
 } = Renderer;
 
 export const ImageUpdateAutomationDetails: React.FC<Renderer.Component.KubeObjectDetailsProps<ImageUpdateAutomation>> =
@@ -41,7 +41,7 @@ export const ImageUpdateAutomationDetails: React.FC<Renderer.Component.KubeObjec
             <LinkToSecret name={object.spec.git?.commit?.signingKey?.secretRef?.name} namespace={namespace} />
           </DrawerItem>
           <DrawerItem name="Message Template" hidden={!object.spec.git?.commit?.messageTemplate}>
-            <MonacoEditor
+            <CopyableMonacoEditor
               readOnly
               id="ignore"
               className={styles.editor}

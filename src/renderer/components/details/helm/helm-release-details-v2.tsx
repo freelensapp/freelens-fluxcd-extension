@@ -13,6 +13,7 @@ import {
   getSourceData,
 } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { SpecPatches } from "../../spec-patches";
 import { getConditionClass, getConditionText, getStatusMessage } from "../../status-conditions";
 import { StatusInventory } from "../../status-inventory";
@@ -39,6 +40,7 @@ const {
   Component: {
     Badge,
     BadgeBoolean,
+    CopyableMonacoEditor,
     DrawerItem,
     DrawerItemLabels,
     DrawerTitle,
@@ -50,7 +52,6 @@ const {
     LinkToSecret,
     LinkToServiceAccount,
     MaybeLink,
-    MonacoEditor,
     Table,
     TableCell,
     TableHead,
@@ -267,10 +268,10 @@ export const HelmReleaseDetails: React.FC<Renderer.Component.KubeObjectDetailsPr
             <LinkToNamespace namespace={object.status?.storageNamespace} />
           </DrawerItem>
           <DrawerItem name="Last Attempted Revision" hidden={!object.status?.lastAttemptedRevision}>
-            {object.status?.lastAttemptedRevision}
+            <CopyableValue value={object.status?.lastAttemptedRevision} />
           </DrawerItem>
           <DrawerItem name="Last Attempted Revision Digest" hidden={!object.status?.lastAttemptedRevisionDigest}>
-            {object.status?.lastAttemptedRevisionDigest}
+            <CopyableValue value={object.status?.lastAttemptedRevisionDigest} />
           </DrawerItem>
           <DrawerItem name="Last Attempted Release Action" hidden={!object.status?.lastAttemptedReleaseAction}>
             {object.status?.lastAttemptedReleaseAction}
@@ -384,7 +385,7 @@ export const HelmReleaseDetails: React.FC<Renderer.Component.KubeObjectDetailsPr
                     <DrawerItem name="Literal" hidden={!valueFrom.literal}>
                       <BadgeBoolean value={valueFrom.literal ?? false} />
                     </DrawerItem>
-                    <MonacoEditor
+                    <CopyableMonacoEditor
                       readOnly
                       className={styles.editor}
                       style={{
@@ -407,7 +408,7 @@ export const HelmReleaseDetails: React.FC<Renderer.Component.KubeObjectDetailsPr
           {object.spec.values && (
             <div>
               <DrawerTitle>Values</DrawerTitle>
-              <MonacoEditor
+              <CopyableMonacoEditor
                 readOnly
                 className={styles.editor}
                 style={{
@@ -444,7 +445,7 @@ export const HelmReleaseDetails: React.FC<Renderer.Component.KubeObjectDetailsPr
                       {image.newTag}
                     </DrawerItem>
                     <DrawerItem name="Digest" hidden={!image.digest}>
-                      {image.digest}
+                      <CopyableValue value={image.digest} />
                     </DrawerItem>
                   </div>
                 );

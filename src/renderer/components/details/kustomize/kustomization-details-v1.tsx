@@ -14,6 +14,7 @@ import {
   getSourceData,
 } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { ObjectRefTooltip } from "../../object-ref-tooltip";
 import { SpecPatches } from "../../spec-patches";
 import { getConditionClass, getConditionText, getStatusMessage } from "../../status-conditions";
@@ -28,6 +29,7 @@ const {
   Component: {
     Badge,
     BadgeBoolean,
+    CopyableMonacoEditor,
     DrawerItem,
     DrawerItemLabels,
     DrawerTitle,
@@ -38,7 +40,6 @@ const {
     LinkToServiceAccount,
     LinkToSecret,
     MaybeLink,
-    MonacoEditor,
     Table,
     TableCell,
     TableHead,
@@ -189,10 +190,10 @@ export const KustomizationDetails: React.FC<Renderer.Component.KubeObjectDetails
             {kubeConfigSecretRef?.key || "value or value.yaml (default)"}
           </DrawerItem>
           <DrawerItem name="Last Applied Revision" hidden={!object.status?.lastAppliedRevision}>
-            {object.status?.lastAppliedRevision}
+            <CopyableValue value={object.status?.lastAppliedRevision} />
           </DrawerItem>
           <DrawerItem name="Last Applied Origin Revision" hidden={!object.status?.lastAppliedOriginRevision}>
-            {object.status?.lastAppliedOriginRevision}
+            <CopyableValue value={object.status?.lastAppliedOriginRevision} />
           </DrawerItem>
           <DrawerItem
             name="Last Attempted Revision"
@@ -201,7 +202,7 @@ export const KustomizationDetails: React.FC<Renderer.Component.KubeObjectDetails
               object.status.lastAttemptedRevision === object.status.lastAppliedRevision
             }
           >
-            {object.status?.lastAttemptedRevision}
+            <CopyableValue value={object.status?.lastAttemptedRevision} />
           </DrawerItem>
 
           {object.spec.dependsOn && (
@@ -225,7 +226,7 @@ export const KustomizationDetails: React.FC<Renderer.Component.KubeObjectDetails
                       <YamlDump data={dependency.readyExpr} />
                     </DrawerItem>
                     <DrawerItem name="Revision" hidden={!reference?.status?.lastAppliedRevision}>
-                      {reference?.status?.lastAppliedRevision}
+                      <CopyableValue value={reference?.status?.lastAppliedRevision} />
                     </DrawerItem>
                     <DrawerItem name="Condition" hidden={!reference}>
                       {reference ? (
@@ -265,7 +266,7 @@ export const KustomizationDetails: React.FC<Renderer.Component.KubeObjectDetails
                       {image.newTag}
                     </DrawerItem>
                     <DrawerItem name="Digest" hidden={!image.digest}>
-                      {image.digest}
+                      <CopyableValue value={image.digest} />
                     </DrawerItem>
                   </div>
                 );
@@ -303,7 +304,7 @@ export const KustomizationDetails: React.FC<Renderer.Component.KubeObjectDetails
                       <BadgeBoolean value={substituteFrom.optional ?? false} />
                     </DrawerItem>
                     <div className="DrawerItem">Variables</div>
-                    <MonacoEditor
+                    <CopyableMonacoEditor
                       readOnly
                       id={`variablesFromYaml-${namespace}-${name}`}
                       className={styles.editor}
@@ -327,7 +328,7 @@ export const KustomizationDetails: React.FC<Renderer.Component.KubeObjectDetails
                     <Icon small material="list" />
                   </div>
                   <div className="DrawerItem">Variables</div>
-                  <MonacoEditor
+                  <CopyableMonacoEditor
                     readOnly
                     id={`substituteYaml-${namespace}`}
                     className={styles.editor}

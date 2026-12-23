@@ -210,6 +210,9 @@ export const Renderer = {
       React.createElement(React.Fragment, null, timestamp),
     // The host draws a font or SVG icon; a test reads the text next to it.
     Icon: () => null,
+    // The host shows the reference as a badge, with the digest as its tooltip.
+    ImageReference: ({ reference, digest }: { reference: string; digest?: string }) =>
+      React.createElement("span", { title: digest }, reference),
     // The host shows the age of the object, which changes with the time.
     KubeObjectAge: () => null,
     KubeObjectListLayout,
@@ -251,8 +254,14 @@ export const Renderer = {
         { role: "menuitem", "aria-disabled": disabled, onClick: disabled ? undefined : onClick },
         children,
       ),
-    // The host shows the value in a read-only Monaco editor.
-    MonacoEditor: ({ value }: { value?: string }) => React.createElement("pre", null, value),
+    // The host draws an icon; a test finds it as the button "Copy", which copies the text on a click, as in the host.
+    CopyToClipboardIcon: ({ getText }: { getText: () => string }) =>
+      React.createElement("button", {
+        "aria-label": "Copy",
+        onClick: () => void navigator.clipboard.writeText(getText()),
+      }),
+    // The host shows the value in a read-only Monaco editor, with an icon that copies it.
+    CopyableMonacoEditor: ({ value }: { value?: string }) => React.createElement("pre", null, value),
     // The host links the namespace to its selection.
     NamespaceSelectBadge: ({ namespace }: { namespace?: string }) =>
       React.createElement(React.Fragment, null, namespace),

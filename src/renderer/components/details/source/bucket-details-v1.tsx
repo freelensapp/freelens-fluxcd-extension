@@ -12,12 +12,12 @@ const { observer } = MobxReact;
 const {
   Component: {
     BadgeBoolean,
+    CopyableMonacoEditor,
     DrawerItem,
     DrawerTitle,
     DurationAbsoluteTimestamp,
     LinkToSecret,
     LinkToServiceAccount,
-    MonacoEditor,
   },
 } = Renderer;
 
@@ -60,7 +60,7 @@ export const BucketDetails: React.FC<Renderer.Component.KubeObjectDetailsProps<B
         <LinkToSecret name={object.spec.proxySecretRef?.name} namespace={namespace} />
       </DrawerItem>
       <DrawerItem name="Source Ignore" hidden={!object.spec.ignore}>
-        <MonacoEditor
+        <CopyableMonacoEditor
           readOnly
           id="ignore"
           className={styles.editor}
@@ -77,7 +77,7 @@ export const BucketDetails: React.FC<Renderer.Component.KubeObjectDetailsProps<B
         />
       </DrawerItem>
       <DrawerItem name="Observed Source Ignore" hidden={!object.status?.observedIgnore}>
-        <MonacoEditor
+        <CopyableMonacoEditor
           readOnly
           id="observedIgnore"
           className={styles.editor}

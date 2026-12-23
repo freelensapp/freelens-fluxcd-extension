@@ -1,5 +1,6 @@
 import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
+import { CopyableValue } from "./copyable-value";
 import { HumanizeBytes } from "./humanizeBytes";
 import styles from "./status-artifact.module.scss";
 
@@ -27,13 +28,13 @@ export const StatusArtifact: React.FC<StatusArtifactProps> = observer((props) =>
         <DrawerItem name="Path">{artifact.path}</DrawerItem>
         <DrawerItem name="URL">{artifact.url}</DrawerItem>
         <DrawerItem name="Revision" hidden={!artifact.revision}>
-          {artifact.revision}
+          <CopyableValue value={artifact.revision} />
         </DrawerItem>
         <DrawerItem name="Digest" hidden={!artifact.digest}>
-          {artifact.digest}
+          <CopyableValue value={artifact.digest} />
         </DrawerItem>
         <DrawerItem name="Checksum" hidden={!artifact.checksum}>
-          {artifact.checksum}
+          <CopyableValue value={artifact.checksum} />
         </DrawerItem>
         <DrawerItem name="Size" hidden={!artifact.size}>
           <HumanizeBytes value={artifact.size} />

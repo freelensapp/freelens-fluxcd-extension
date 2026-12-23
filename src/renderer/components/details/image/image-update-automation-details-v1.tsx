@@ -6,6 +6,7 @@ import { GitRepository } from "../../../k8s/fluxcd/source/gitrepository-v1";
 import { withServedApiVersion } from "../../../k8s/fluxcd/utils";
 import { getHeight } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import styles from "./image-update-automation-details.module.scss";
 
 const { observer } = MobxReact;
@@ -13,6 +14,7 @@ const { observer } = MobxReact;
 const {
   Component: {
     Badge,
+    CopyableMonacoEditor,
     DrawerItem,
     DrawerItemLabels,
     DrawerTitle,
@@ -20,7 +22,6 @@ const {
     Icon,
     LinkToObject,
     LinkToSecret,
-    MonacoEditor,
   },
 } = Renderer;
 
@@ -79,7 +80,7 @@ export const ImageUpdateAutomationDetails: React.FC<Renderer.Component.KubeObjec
             {signingKey?.type || "gpg"}
           </DrawerItem>
           <DrawerItem name="Message Template" hidden={!object.spec.git?.commit.messageTemplate}>
-            <MonacoEditor
+            <CopyableMonacoEditor
               readOnly
               id="ignore"
               className={styles.editor}
@@ -132,13 +133,13 @@ export const ImageUpdateAutomationDetails: React.FC<Renderer.Component.KubeObjec
                 <DurationAbsoluteTimestamp timestamp={object.status.lastAutomationRunTime} />
               </DrawerItem>
               <DrawerItem name="Last Push Commit" hidden={!object.status.lastPushCommit}>
-                {object.status.lastPushCommit}
+                <CopyableValue value={object.status.lastPushCommit} />
               </DrawerItem>
               <DrawerItem name="Last Push Time" hidden={!object.status.lastPushTime}>
                 <DurationAbsoluteTimestamp timestamp={object.status.lastPushTime} />
               </DrawerItem>
               <DrawerItem name="Observed Source Revision" hidden={!object.status.observedSourceRevision}>
-                {object.status.observedSourceRevision}
+                <CopyableValue value={object.status.observedSourceRevision} />
               </DrawerItem>
             </>
           )}
@@ -155,7 +156,7 @@ export const ImageUpdateAutomationDetails: React.FC<Renderer.Component.KubeObjec
                   <DrawerItem name="Name">{value.name}</DrawerItem>
                   <DrawerItem name="Tag">{value.tag}</DrawerItem>
                   <DrawerItem name="Digest" hidden={!value.digest}>
-                    {value.digest}
+                    <CopyableValue value={value.digest} />
                   </DrawerItem>
                 </div>
               ))}

@@ -4,6 +4,7 @@ import React from "react";
 import { OCIRepository } from "../../../k8s/fluxcd/source/ocirepository-v1";
 import { getHeight } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { StatusArtifact } from "../../status-artifact";
 import styles from "./oci-repository-details.module.scss";
 
@@ -12,12 +13,12 @@ const { observer } = MobxReact;
 const {
   Component: {
     BadgeBoolean,
+    CopyableMonacoEditor,
     DrawerItem,
     DrawerTitle,
     DurationAbsoluteTimestamp,
     LinkToSecret,
     LinkToServiceAccount,
-    MonacoEditor,
   },
 } = Renderer;
 
@@ -54,7 +55,7 @@ export const OCIRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
           <BadgeBoolean value={object.spec.insecure} />
         </DrawerItem>
         <DrawerItem name="Source Ignore" hidden={!object.spec.ignore}>
-          <MonacoEditor
+          <CopyableMonacoEditor
             readOnly
             id="ignore"
             className={styles.editor}
@@ -71,7 +72,7 @@ export const OCIRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
           />
         </DrawerItem>
         <DrawerItem name="Observed Source Ignore" hidden={!object.status?.observedIgnore}>
-          <MonacoEditor
+          <CopyableMonacoEditor
             readOnly
             id="observedIgnore"
             className={styles.editor}
@@ -92,7 +93,7 @@ export const OCIRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
           <div>
             <DrawerTitle>OCI Reference</DrawerTitle>
             <DrawerItem name="Digest" hidden={!object.spec.ref.digest}>
-              {object.spec.ref.digest}
+              <CopyableValue value={object.spec.ref.digest} />
             </DrawerItem>
             <DrawerItem name="SemVer" hidden={!object.spec.ref.semver}>
               {object.spec.ref.semver}
@@ -137,7 +138,7 @@ export const OCIRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
               <LinkToSecret name={object.spec.verify.trustedRootSecretRef?.name} namespace={namespace} />
             </DrawerItem>
             <DrawerItem name="Source Verification Fingerprint" hidden={!object.status?.sourceVerificationFingerprint}>
-              {object.status?.sourceVerificationFingerprint}
+              <CopyableValue value={object.status?.sourceVerificationFingerprint} />
             </DrawerItem>
             <DrawerItem name="OIDC Identity" hidden={!object.spec.verify.matchOIDCIdentity?.length}>
               {object.spec.verify.matchOIDCIdentity?.map((match) => (

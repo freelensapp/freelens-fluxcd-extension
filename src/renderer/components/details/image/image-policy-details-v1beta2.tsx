@@ -4,6 +4,7 @@ import React from "react";
 import { ImagePolicy } from "../../../k8s/fluxcd/image/imagepolicy-v1beta2";
 import { withFluxKind } from "../../../k8s/fluxcd/utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableImage } from "../../copyable-image";
 
 const { observer } = MobxReact;
 
@@ -42,10 +43,10 @@ export const ImagePolicyDetails: React.FC<Renderer.Component.KubeObjectDetailsPr
             {object.spec.interval}
           </DrawerItem>
           <DrawerItem name="Latest Image" hidden={!ImagePolicy.getLatestImage(object)}>
-            {ImagePolicy.getLatestImage(object)}
+            <CopyableImage image={ImagePolicy.getLatestImage(object)} />
           </DrawerItem>
           <DrawerItem name="Previous Image" hidden={!ImagePolicy.getObservedPreviousImage(object)}>
-            {ImagePolicy.getObservedPreviousImage(object)}
+            <CopyableImage image={ImagePolicy.getObservedPreviousImage(object)} />
           </DrawerItem>
         </div>
       </>

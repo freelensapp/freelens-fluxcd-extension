@@ -3,6 +3,7 @@ import * as MobxReact from "mobx-react";
 import React from "react";
 import { ImageRepository } from "../../../k8s/fluxcd/image/imagerepository-v1";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { SpecAccessFrom } from "../../spec-access-from";
 
 const { observer } = MobxReact;
@@ -61,7 +62,7 @@ export const ImageRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetai
                 <DurationAbsoluteTimestamp timestamp={object.status.lastScanResult.scanTime} />
               </DrawerItem>
               <DrawerItem name="Revision" hidden={!object.status.lastScanResult.revision}>
-                {object.status.lastScanResult.revision}
+                <CopyableValue value={object.status.lastScanResult.revision} />
               </DrawerItem>
               <DrawerItem name="Tag Count">{object.status.lastScanResult.tagCount}</DrawerItem>
               <DrawerItem name="Latest Tags" hidden={!object.status.lastScanResult.latestTags?.length}>

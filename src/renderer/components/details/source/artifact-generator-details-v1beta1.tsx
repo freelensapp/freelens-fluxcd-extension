@@ -8,6 +8,7 @@ import {
 import { isReconcileDisabled } from "../../../k8s/fluxcd/utils";
 import { getMaybeDetailsUrl } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { YamlDump } from "../../yaml-dump";
 import styles from "./artifact-generator-details.module.scss";
 
@@ -53,7 +54,7 @@ export const ArtifactGeneratorDetails: React.FC<Renderer.Component.KubeObjectDet
           {object.spec?.pathPattern}
         </DrawerItem>
         <DrawerItem name="Observed Sources Digest" hidden={!object.status?.observedSourcesDigest}>
-          {object.status?.observedSourcesDigest}
+          <CopyableValue value={object.status?.observedSourcesDigest} />
         </DrawerItem>
         <DrawerItemLabels
           name="Common Labels"
@@ -110,10 +111,10 @@ export const ArtifactGeneratorDetails: React.FC<Renderer.Component.KubeObjectDet
                   {artifact.inputsFrom}
                 </DrawerItem>
                 <DrawerItem name="Revision" hidden={!artifact.revision}>
-                  {artifact.revision}
+                  <CopyableValue value={artifact.revision} />
                 </DrawerItem>
                 <DrawerItem name="Origin Revision" hidden={!artifact.originRevision}>
-                  {artifact.originRevision}
+                  <CopyableValue value={artifact.originRevision} />
                 </DrawerItem>
                 <Table tableId="copy" scrollable={false} className={styles.copy}>
                   <TableHead flat sticky={false}>

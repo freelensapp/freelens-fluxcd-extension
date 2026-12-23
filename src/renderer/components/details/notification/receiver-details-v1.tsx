@@ -5,6 +5,7 @@ import { Receiver } from "../../../k8s/fluxcd/notification/receiver-v1";
 import { withServedApiVersion } from "../../../k8s/fluxcd/utils";
 import { createEnumFromKeys } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { ObjectRefTooltip } from "../../object-ref-tooltip";
 import styles from "./receiver-details.module.scss";
 
@@ -59,7 +60,7 @@ export const ReceiverDetails: React.FC<Renderer.Component.KubeObjectDetailsProps
         </DrawerItem>
         <DrawerItem name="Type">{object.spec.type}</DrawerItem>
         <DrawerItem name="Webhook Path" hidden={!object.status?.webhookPath}>
-          <span className={styles.webhookPath}>{object.status?.webhookPath}</span>
+          <CopyableValue className={styles.webhookPath} value={object.status?.webhookPath} />
         </DrawerItem>
         <DrawerItem name="Interval">{object.spec.interval ?? "10m"}</DrawerItem>
         <DrawerItem name="Events" hidden={!object.spec.events?.length}>

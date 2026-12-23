@@ -5,6 +5,7 @@ import { GitRepository, type GitRepositoryInclude } from "../../../k8s/fluxcd/so
 import { withFluxKind } from "../../../k8s/fluxcd/utils";
 import { getHeight } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { StatusArtifact } from "../../status-artifact";
 import styles from "./git-repository-details.module.scss";
 
@@ -15,6 +16,7 @@ const { observer } = MobxReact;
 const {
   Component: {
     BadgeBoolean,
+    CopyableMonacoEditor,
     DrawerItem,
     DrawerTitle,
     DurationAbsoluteTimestamp,
@@ -22,7 +24,6 @@ const {
     LinkToObject,
     LinkToSecret,
     LinkToServiceAccount,
-    MonacoEditor,
   },
 } = Renderer;
 
@@ -62,7 +63,7 @@ export const GitRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
             {gitRefFull}
           </DrawerItem>
           <DrawerItem name="Revision" hidden={!gitRevision}>
-            {gitRevision}
+            <CopyableValue value={gitRevision} />
           </DrawerItem>
           <DrawerItem name="Authentication Provider">{object.spec.provider ?? "generic"}</DrawerItem>
           <DrawerItem name="Git Credentials" hidden={!object.spec.secretRef}>
@@ -83,10 +84,10 @@ export const GitRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
             {object.status?.sourceVerificationMode}
           </DrawerItem>
           <DrawerItem name="Source Verification Fingerprint" hidden={!object.status?.sourceVerificationFingerprint}>
-            {object.status?.sourceVerificationFingerprint}
+            <CopyableValue value={object.status?.sourceVerificationFingerprint} />
           </DrawerItem>
           <DrawerItem name="Source Ignore" hidden={!object.spec.ignore}>
-            <MonacoEditor
+            <CopyableMonacoEditor
               readOnly
               id="ignore"
               className={styles.editor}
@@ -103,7 +104,7 @@ export const GitRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
             />
           </DrawerItem>
           <DrawerItem name="Observed Source Ignore" hidden={!object.status?.observedIgnore}>
-            <MonacoEditor
+            <CopyableMonacoEditor
               readOnly
               id="observedIgnore"
               className={styles.editor}
@@ -184,10 +185,10 @@ export const GitRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
                     {include?.toPath}
                   </DrawerItem>
                   <DrawerItem name="Revision" hidden={!artifact?.revision}>
-                    {artifact?.revision}
+                    <CopyableValue value={artifact?.revision} />
                   </DrawerItem>
                   <DrawerItem name="Digest" hidden={!artifact?.digest}>
-                    {artifact?.digest}
+                    <CopyableValue value={artifact?.digest} />
                   </DrawerItem>
                 </div>
               ))}
