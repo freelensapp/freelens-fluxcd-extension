@@ -18,18 +18,25 @@ export interface HelmRepositoryInclude {
   toPath: string;
 }
 
+export type HelmRepositorySpecType = "default" | "oci";
+
+export type HelmRepositorySpecProvider = "generic" | "aws" | "azure" | "gcp";
+
 export interface HelmRepositorySpec extends FluxCDKubeObjectSpecWithSuspend {
   url: string;
   secretRef?: LocalObjectReference;
   // From source-controller v1.1.0 on.
   certSecretRef?: LocalObjectReference;
   passCredentials?: boolean;
-  interval: string;
+  // Required before source-controller v1.2.0.
+  interval?: string;
+  // From source-controller v1.2.0 on.
+  insecure?: boolean;
   timeout?: string;
   suspend?: boolean;
   accessFrom?: AccessFrom;
-  // source.toolkit.fluxcd.io/v1
-  type?: "helm" | "oci";
+  type?: HelmRepositorySpecType;
+  provider?: HelmRepositorySpecProvider;
 }
 
 export interface HelmRepositoryStatus extends FluxCDKubeObjectStatus {

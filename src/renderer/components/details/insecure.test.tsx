@@ -9,6 +9,7 @@ import { ImageRepository as ImageRepository_v1 } from "../../k8s/fluxcd/image/im
 import { Bucket as Bucket_v1 } from "../../k8s/fluxcd/source/bucket-v1";
 import { Bucket as Bucket_v1beta2 } from "../../k8s/fluxcd/source/bucket-v1beta2";
 import { HelmRepository as HelmRepository_v1 } from "../../k8s/fluxcd/source/helmrepository-v1";
+import { HelmRepository as HelmRepository_v1beta2 } from "../../k8s/fluxcd/source/helmrepository-v1beta2";
 import { OCIRepository as OCIRepository_v1 } from "../../k8s/fluxcd/source/ocirepository-v1";
 import { OCIRepository as OCIRepository_v1beta2 } from "../../k8s/fluxcd/source/ocirepository-v1beta2";
 import { ResourceSetInputProviderDetails } from "./controlplane/resource-set-input-provider-details-v1";
@@ -17,6 +18,7 @@ import { ImageRepositoryDetails as ImageRepositoryDetails_v1 } from "./image/ima
 import { BucketDetails as BucketDetails_v1 } from "./source/bucket-details-v1";
 import { BucketDetails as BucketDetails_v1beta2 } from "./source/bucket-details-v1beta2";
 import { HelmRepositoryDetails as HelmRepositoryDetails_v1 } from "./source/helm-repository-details-v1";
+import { HelmRepositoryDetails as HelmRepositoryDetails_v1beta2 } from "./source/helm-repository-details-v1beta2";
 import { OCIRepositoryDetails as OCIRepositoryDetails_v1 } from "./source/oci-repository-details-v1";
 import { OCIRepositoryDetails as OCIRepositoryDetails_v1beta2 } from "./source/oci-repository-details-v1beta2";
 
@@ -41,6 +43,7 @@ const panels: Panel[] = [
   { kubeObjectClass: Bucket_v1, Details: BucketDetails_v1, getSpec: getBucketSpec, hiddenWhenSecure: true },
   { kubeObjectClass: Bucket_v1beta2, Details: BucketDetails_v1beta2, getSpec: getBucketSpec, hiddenWhenSecure: true },
   { kubeObjectClass: HelmRepository_v1, Details: HelmRepositoryDetails_v1, getSpec: getSourceSpec },
+  { kubeObjectClass: HelmRepository_v1beta2, Details: HelmRepositoryDetails_v1beta2, getSpec: getSourceSpec },
   { kubeObjectClass: OCIRepository_v1, Details: OCIRepositoryDetails_v1, getSpec: getSourceSpec },
   { kubeObjectClass: OCIRepository_v1beta2, Details: OCIRepositoryDetails_v1beta2, getSpec: getSourceSpec },
   {

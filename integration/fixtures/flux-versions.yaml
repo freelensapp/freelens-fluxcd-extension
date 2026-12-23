@@ -55,7 +55,7 @@ flux:
       - https://github.com/fluxcd/image-automation-controller/releases/download/v0.37.0/image-automation-controller.crds.yaml
     objects:
       - gitrepository-v1.yaml
-      - helmrepository-v1beta2.yaml
+      - helmrepository-v1beta2.flux-v2.2.0.yaml
       - helmchart-v1beta2.yaml
       - bucket-v1beta2.yaml
       - ocirepository-v1beta2.yaml
