@@ -909,6 +909,11 @@ problem does not show.
 | `mise-lock-check.yaml`   | on a change to `mise.lock`: no checksum changed for an unchanged tool version   |
 | `cleanup-cache.yaml`     | on a closed pull request: deletes the caches of its merge ref                   |
 
+A release, from the README and the release notes to npm and the entry in the
+marketplace, follows the skill "New release for extension" of freelensapp/freelens,
+in discussion [#3482](https://github.com/freelensapp/freelens/discussions/3482);
+`npm-version.yaml`, `tag.yaml` and `release.yaml` automate its steps.
+
 The type check has a workflow of its own, on pull requests and on pushes to
 `main`, as in Freelens. It runs every program, tests, tooling and environment
 tests included, which no build reaches, and a type error shows as its own
