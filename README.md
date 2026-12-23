@@ -35,6 +35,10 @@ of its chart when Cards is chosen.
     media="(prefers-color-scheme: dark)"
     srcset="https://raw.githubusercontent.com/freelensapp/freelens-fluxcd-extension/main/docs/images/dashboard-dark.png"
   >
+  <source
+    media="(prefers-color-scheme: light)"
+    srcset="https://raw.githubusercontent.com/freelensapp/freelens-fluxcd-extension/main/docs/images/dashboard.png"
+  >
   <img alt="The FluxCD Overview in the Cards style" src="docs/images/dashboard.png">
 </picture>
 
