@@ -4,6 +4,7 @@ import React from "react";
 import { HelmChart } from "../../../k8s/fluxcd/source/helmchart-v1";
 import { withServedApiVersion } from "../../../k8s/fluxcd/utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { StatusArtifact } from "../../status-artifact";
 
 const { observer } = MobxReact;
@@ -35,7 +36,7 @@ export const HelmChartDetails: React.FC<Renderer.Component.KubeObjectDetailsProp
         <LinkToObject objectRef={withServedApiVersion(object.spec.sourceRef)} object={object} />
       </DrawerItem>
       <DrawerItem name="Observed Source Artifact Revision" hidden={!object.status?.observedSourceArtifactRevision}>
-        {object.status?.observedSourceArtifactRevision}
+        <CopyableValue value={object.status?.observedSourceArtifactRevision} />
       </DrawerItem>
       <DrawerItem name="Values Files" hidden={!object.spec.valuesFiles?.length}>
         {object.spec.valuesFiles?.map((file) => (

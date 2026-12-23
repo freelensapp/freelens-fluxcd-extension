@@ -13,6 +13,7 @@ import {
   getSourceData,
 } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { SpecPatches } from "../../spec-patches";
 import styles from "./helm-release-details.module.scss";
 
@@ -26,6 +27,7 @@ const {
 
 const {
   Component: {
+    CopyableMonacoEditor,
     DrawerItem,
     DrawerTitle,
     DurationAbsoluteTimestamp,
@@ -34,7 +36,6 @@ const {
     LinkToObject,
     LinkToServiceAccount,
     MaybeLink,
-    MonacoEditor,
     Table,
     TableCell,
     TableHead,
@@ -206,7 +207,7 @@ export const HelmReleaseDetails: React.FC<Renderer.Component.KubeObjectDetailsPr
                     <DrawerItem name="Optional" hidden={!valueFrom.optional}>
                       {valueFrom.optional}
                     </DrawerItem>
-                    <MonacoEditor
+                    <CopyableMonacoEditor
                       readOnly
                       id={`valuesFrom-${namespace}-${name}-${valuesKey}`}
                       className={styles.editor}
@@ -230,7 +231,7 @@ export const HelmReleaseDetails: React.FC<Renderer.Component.KubeObjectDetailsPr
           {object.spec.values && (
             <div>
               <DrawerTitle>Values</DrawerTitle>
-              <MonacoEditor
+              <CopyableMonacoEditor
                 readOnly
                 id="values"
                 className={styles.editor}
@@ -268,7 +269,7 @@ export const HelmReleaseDetails: React.FC<Renderer.Component.KubeObjectDetailsPr
                       {image.newTag}
                     </DrawerItem>
                     <DrawerItem name="Digest" hidden={!image.digest}>
-                      {image.digest}
+                      <CopyableValue value={image.digest} />
                     </DrawerItem>
                   </div>
                 );

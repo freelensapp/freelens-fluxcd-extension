@@ -3,6 +3,7 @@ import * as MobxReact from "mobx-react";
 import React from "react";
 import { OCIRepository } from "../../../k8s/fluxcd/source/ocirepository-v1beta2";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { StatusArtifact } from "../../status-artifact";
 
 const { observer } = MobxReact;
@@ -44,7 +45,7 @@ export const OCIRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
           <div>
             <DrawerTitle>OCI Reference</DrawerTitle>
             <DrawerItem name="Digest" hidden={!object.spec.ref.digest}>
-              {object.spec.ref.digest}
+              <CopyableValue value={object.spec.ref.digest} />
             </DrawerItem>
             <DrawerItem name="SemVer" hidden={!object.spec.ref.semver}>
               {object.spec.ref.semver}

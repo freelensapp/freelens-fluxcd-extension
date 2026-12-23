@@ -1,0 +1,21 @@
+@use "../vars";
+
+.copyableValue {
+  display: flex;
+  align-items: flex-start;
+  gap: vars.$gap;
+
+  // Lets a long value wrap next to the icon rather than push it out.
+  .text {
+    min-width: 0;
+    user-select: text;
+  }
+
+  // The size of the text and in the middle of its first line, so that the item is no higher than one without the icon.
+  .icon {
+    margin-top: 2px;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}

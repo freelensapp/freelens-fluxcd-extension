@@ -1,5 +1,6 @@
 import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
+import { CopyableValue } from "./copyable-value";
 import styles from "./status-history.module.scss";
 
 import type { History } from "../k8s/fluxcd/types";
@@ -27,7 +28,9 @@ export const StatusHistory: React.FC<StatusHistoryProps> = observer((props) => {
           <div className={styles.title}>
             <Icon small material="history" />
           </div>
-          <DrawerItem name="Digest">{snapshot.digest}</DrawerItem>
+          <DrawerItem name="Digest">
+            <CopyableValue value={snapshot.digest} />
+          </DrawerItem>
           <DrawerItem name="First Reconciled">
             <DurationAbsoluteTimestamp timestamp={snapshot.firstReconciled} />
           </DrawerItem>

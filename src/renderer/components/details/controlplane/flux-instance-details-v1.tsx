@@ -5,6 +5,7 @@ import { fluxOperatorReconcileAnnotation } from "../../../k8s/fluxcd/controlplan
 import { isReconcileDisabled } from "../../../k8s/fluxcd/utils";
 import { createEnumFromKeys } from "../../../utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { SpecPatches } from "../../spec-patches";
 import { StatusHistory } from "../../status-history";
 import { StatusInventory } from "../../status-inventory";
@@ -73,13 +74,13 @@ export const FluxInstanceDetails: React.FC<Renderer.Component.KubeObjectDetailsP
           <DurationAbsoluteTimestamp timestamp={object.status?.lastHandledForceAt} />
         </DrawerItem>
         <DrawerItem name="Last Attempted Revision" hidden={!object.status?.lastAttemptedRevision}>
-          {object.status?.lastAttemptedRevision}
+          <CopyableValue value={object.status?.lastAttemptedRevision} />
         </DrawerItem>
         <DrawerItem name="Last Applied Revision" hidden={!object.status?.lastAppliedRevision}>
-          {object.status?.lastAppliedRevision}
+          <CopyableValue value={object.status?.lastAppliedRevision} />
         </DrawerItem>
         <DrawerItem name="Last Artifact Revision" hidden={!object.status?.lastArtifactRevision}>
-          {object.status?.lastArtifactRevision}
+          <CopyableValue value={object.status?.lastArtifactRevision} />
         </DrawerItem>
         <DrawerItem name="Wait">
           <BadgeBoolean value={object.spec.wait ?? true} />

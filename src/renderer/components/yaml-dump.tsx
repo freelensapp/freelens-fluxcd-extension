@@ -7,7 +7,7 @@ import styles from "./yaml-dump.module.scss";
 const { observer } = MobxReact;
 
 const {
-  Component: { MonacoEditor },
+  Component: { CopyableMonacoEditor },
 } = Renderer;
 
 export function yamlDump(data: any): string {
@@ -21,10 +21,12 @@ export interface YamlDumpProps {
 export const YamlDump: React.FC<YamlDumpProps> = observer((props) => {
   const { data } = props;
 
-  const dataDump = dump(data, defaultYamlDumpOptions).replace(/[\r\n]+$/, "");
+  // A text, such as a patch or a template, is shown and copied as it is: dumped, it would be a YAML block scalar, with
+  // a "|" above it and an indentation.
+  const dataDump = typeof data === "string" ? data.replace(/[\r\n]+$/, "") : yamlDump(data);
 
   return (
-    <MonacoEditor
+    <CopyableMonacoEditor
       readOnly
       className={styles.editor}
       style={{

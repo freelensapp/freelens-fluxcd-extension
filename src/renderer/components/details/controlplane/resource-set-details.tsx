@@ -4,6 +4,7 @@ import React from "react";
 import { fluxOperatorReconcileAnnotation } from "../../../k8s/fluxcd/controlplane/types";
 import { isReconcileDisabled } from "../../../k8s/fluxcd/utils";
 import { BadgeSuspended } from "../../badge-suspended";
+import { CopyableValue } from "../../copyable-value";
 import { StatusHistory } from "../../status-history";
 import { StatusInventory } from "../../status-inventory";
 import { YamlDump } from "../../yaml-dump";
@@ -74,7 +75,7 @@ export const ResourceSetDetails: React.FC<Renderer.Component.KubeObjectDetailsPr
           <DurationAbsoluteTimestamp timestamp={object.status?.lastHandledReconcileAt} />
         </DrawerItem>
         <DrawerItem name="Last Applied Revision" hidden={!object.status?.lastAppliedRevision}>
-          {object.status?.lastAppliedRevision}
+          <CopyableValue value={object.status?.lastAppliedRevision} />
         </DrawerItem>
         <DrawerItem name="Replace Immutable Fields">
           <BadgeBoolean

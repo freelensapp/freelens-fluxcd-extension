@@ -8,7 +8,7 @@ import styles from "./helm-release-details.module.scss";
 const { observer } = MobxReact;
 
 const {
-  Component: { BadgeBoolean, DrawerItem, DrawerTitle, LinkToSecret, LinkToServiceAccount, MonacoEditor },
+  Component: { BadgeBoolean, CopyableMonacoEditor, DrawerItem, DrawerTitle, LinkToSecret, LinkToServiceAccount },
 } = Renderer;
 
 /**
@@ -70,7 +70,7 @@ export const HelmReleaseOCIRepositoryTemplate = observer(({ object }: { object: 
         )}
       </DrawerItem>
       <DrawerItem name="Source Ignore" hidden={!spec.ignore}>
-        <MonacoEditor
+        <CopyableMonacoEditor
           readOnly
           id="chartIgnore"
           className={styles.editor}

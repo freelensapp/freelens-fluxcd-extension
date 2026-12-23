@@ -338,6 +338,11 @@ follow `getStats`.
 
 - Detail views and pages are grouped by FluxCD controller (source, kustomize, helm, image, notification, controlplane).
 - Shared spec/status widgets live in `src/renderer/components/` (e.g. `status-history`, `status-inventory`, `status-artifact`, `overview-status`, `yaml-dump`).
+- A value that users copy out of the details, such as a revision, a digest, a checksum, a commit or a webhook path, is shown
+  with `CopyableValue`, and an image with `CopyableImage`, both in `src/renderer/components/`. `CopyableImage` shows
+  `name:tag` with the digest as its tooltip, as the host does; a tooltip cannot be copied, so its icon copies the full
+  reference. An editor is a `Renderer.Component.CopyableMonacoEditor`, not a `MonacoEditor`, which has no copy icon.
+  `YamlDump` shows a text as it is, not as a YAML block scalar, so that a copied patch or template can be used.
 - Pages, details and shared components import their CSS module for the class names only, with no `?inline` import and
   no `<style>` tag; the rules reach the page through `renderer.css`.
 - Layout comes from the component's own CSS module. The host has no flexbox utility classes (`flex`, `column`, `box`,
