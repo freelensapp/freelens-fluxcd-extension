@@ -2,13 +2,14 @@ import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
 import React from "react";
 import { Bucket } from "../../../k8s/fluxcd/source/bucket-v1beta2";
+import { BadgeBooleanInverted } from "../../badge-boolean-inverted";
 import { BadgeSuspended } from "../../badge-suspended";
 import { StatusArtifact } from "../../status-artifact";
 
 const { observer } = MobxReact;
 
 const {
-  Component: { BadgeBoolean, DrawerItem, LinkToSecret },
+  Component: { DrawerItem, LinkToSecret },
 } = Renderer;
 
 export const BucketDetails: React.FC<Renderer.Component.KubeObjectDetailsProps<Bucket>> = observer((props) => {
@@ -28,7 +29,7 @@ export const BucketDetails: React.FC<Renderer.Component.KubeObjectDetailsProps<B
         {object.spec.region}
       </DrawerItem>
       <DrawerItem name="Insecure Endpoint" hidden={!object.spec.insecure}>
-        <BadgeBoolean value={object.spec.insecure} />
+        <BadgeBooleanInverted value={object.spec.insecure} />
       </DrawerItem>
       <DrawerItem name="Authentication Credentials" hidden={!object.spec.secretRef}>
         <LinkToSecret name={object.spec.secretRef?.name} namespace={namespace} />

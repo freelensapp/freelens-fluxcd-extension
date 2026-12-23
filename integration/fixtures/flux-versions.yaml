@@ -10,14 +10,17 @@
 # place of <model>.yaml.
 #
 # The plain Kubernetes objects that the test objects refer to and the details
-# panels read, such as the ConfigMaps of `valuesFrom` and `substituteFrom`,
-# are in resources/, one object per file, and every file is in `resources`.
+# panels read, such as the ConfigMaps of `valuesFrom` and `substituteFrom` and
+# the Secrets of `certSecretRef`, are in resources/, one object per file, and
+# every file is in `resources`.
 # The session applies them for every Flux version, in the namespace of the
 # test objects, before the test objects.
 resources:
   - configmap-test-vars.yaml
   - configmap-test-values.yaml
+  - secret-test-ca.yaml
   - secret-test-image.yaml
+  - secret-test-registry-ca.yaml
 
 flux:
   v2.0.0:
@@ -52,13 +55,13 @@ flux:
       - https://github.com/fluxcd/image-automation-controller/releases/download/v0.37.0/image-automation-controller.crds.yaml
     objects:
       - gitrepository-v1.yaml
-      - helmrepository-v1beta2.yaml
+      - helmrepository-v1beta2.flux-v2.2.0.yaml
       - helmchart-v1beta2.yaml
       - bucket-v1beta2.yaml
       - ocirepository-v1beta2.yaml
       - kustomization-v1.yaml
       - helmrelease-v2beta2.yaml
-      - imagerepository-v1beta2.yaml
+      - imagerepository-v1beta2.flux-v2.2.0.yaml
       - imagepolicy-v1beta2.yaml
       - imageupdateautomation-v1beta1.yaml
       - provider-v1beta3.yaml
@@ -80,7 +83,7 @@ flux:
       - ocirepository-v1beta2.yaml
       - kustomization-v1.yaml
       - helmrelease-v2.yaml
-      - imagerepository-v1beta2.yaml
+      - imagerepository-v1beta2.flux-v2.2.0.yaml
       - imagepolicy-v1beta2.yaml
       - imageupdateautomation-v1beta2.yaml
       - provider-v1beta3.yaml

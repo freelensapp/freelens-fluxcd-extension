@@ -4,8 +4,10 @@ import React from "react";
 import { fluxOperatorReconcileAnnotation } from "../../../k8s/fluxcd/controlplane/types";
 import { isReconcileDisabled } from "../../../k8s/fluxcd/utils";
 import { createEnumFromKeys } from "../../../utils";
+import { BadgeBooleanInverted } from "../../badge-boolean-inverted";
 import { BadgeSuspended } from "../../badge-suspended";
 import { CopyableValue } from "../../copyable-value";
+import { SecretRefCertificates } from "../../secret-ref-certificates";
 import { YamlDump } from "../../yaml-dump";
 import styles from "./resource-set-input-provider-details.module.scss";
 
@@ -18,7 +20,6 @@ type LabelSelector = Renderer.K8sApi.LabelSelector;
 const {
   Component: {
     Badge,
-    BadgeBoolean,
     DrawerItem,
     DrawerItemLabels,
     DrawerTitle,
@@ -130,8 +131,10 @@ export const ResourceSetInputProviderDetails: React.FC<
           !object.spec.insecure && object.spec.type !== "ExternalService" && object.spec.type !== "OCIArtifactTag"
         }
       >
-        <BadgeBoolean value={object.spec.insecure ?? false} />
+        <BadgeBooleanInverted value={object.spec.insecure ?? false} />
       </DrawerItem>
+
+      <SecretRefCertificates secretRef={object.spec.certSecretRef} namespace={namespace} />
 
       {object.spec.selectors && object.spec.selectors.length > 0 && (
         <div>

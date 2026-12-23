@@ -2,7 +2,9 @@ import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
 import React from "react";
 import { HelmRepository } from "../../../k8s/fluxcd/source/helmrepository-v1";
+import { BadgeBooleanInverted } from "../../badge-boolean-inverted";
 import { BadgeSuspended } from "../../badge-suspended";
+import { SecretRefCertificates } from "../../secret-ref-certificates";
 import { StatusArtifact } from "../../status-artifact";
 
 const { observer } = MobxReact;
@@ -43,11 +45,13 @@ export const HelmRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetail
           <BadgeBoolean value={object.spec.passCredentials} />
         </DrawerItem>
         <DrawerItem name="Insecure Container Registry" hidden={object.spec.insecure === undefined}>
-          <BadgeBoolean value={object.spec.insecure} />
+          <BadgeBooleanInverted value={object.spec.insecure} />
         </DrawerItem>
         <DrawerItem name="Latest Artifact URL" hidden={!object.status?.url}>
           {object.status?.url}
         </DrawerItem>
+
+        <SecretRefCertificates secretRef={object.spec.certSecretRef} namespace={namespace} />
 
         <StatusArtifact artifact={object.status?.artifact} />
       </div>

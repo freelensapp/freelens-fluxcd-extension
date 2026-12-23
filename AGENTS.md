@@ -321,11 +321,15 @@ an annotation has the `Suspended` item of `isReconcileDisabled` in its details
 panel and no such column on its list page, where its `Condition` column
 already shows a suspended object. The `Suspended` column of the FluxReport
 list page is the number of objects that its reconcilers count as suspended.
-The badge shows `True` or `False` as the host's `BadgeBoolean`, with its
-colors inverted: `False` in the color of success, `True` in that of an error.
-It takes them from `getBooleanText` and `getBooleanClass` of the host, which
-Freelens v2.0.0 publishes, so that it follows the theme. The Suspend/Resume
-item names the action, not the state, and keeps its name.
+The Suspend/Resume item names the action, not the state, and keeps its name.
+
+A boolean whose `True` is the state to notice, that is, `Suspended` and every
+`spec.insecure`, is shown with `BadgeBooleanInverted`
+(`src/renderer/components/badge-boolean-inverted.tsx`), which `BadgeSuspended`
+uses, and any other with the `BadgeBoolean` of the host. Both show `True` or
+`False`; the inverted one has `False` in the color of success and `True` in
+that of an error. It takes them from `getBooleanText` and `getBooleanClass` of
+the host, which Freelens v2.0.0 publishes, so that it follows the theme.
 
 `getStats` counts an object without `status.conditions` as Unknown, except
 an object with nothing to reconcile, which is Ready unless it is suspended:
@@ -402,6 +406,12 @@ follow `getStats`.
   The item is then checked against the objects of every class in the list: a kind without `spec.suspend` in
   `specSuspendClasses` fails the type check. A version-specific component is registered with one call per class, as
   the details panels are; a list would pair it with the union of the classes.
+- The certificates of a `certSecretRef` are shown with `SecretRefCertificates`
+  (`src/renderer/components/secret-ref-certificates.tsx`), which reads the Secret and passes its data to
+  `Renderer.Component.SecretCertificates`. The host's component has a title of its own, "Certificates", so an item after
+  it reads as one of a certificate: it goes at the end of the section with the link to the Secret, and a panel with two
+  references, such as that of a `Bucket`, has it in both sections. A Secret that is missing or may not be read shows the
+  link alone.
 - The Overview follows the Overview style preference of the host (contract C5 of Freelens's `api.md`): with `"cards"`
   from `Common.App.Preferences.getOverviewStyle()` it shows a `Renderer.Component.StatusCard` per kind, and a
   `Renderer.Component.StatusChart` otherwise, both from the props of `getStatusProps`
@@ -1070,25 +1080,27 @@ A file that several Flux versions list has only the fields that the oldest of
 their CRDs knows. The fields that only a newer Flux has go into a variant,
 `<model>.flux-<version>.yaml` (`kustomization-v1.flux-v2.10.0.yaml`): the
 same object, with the kind, API version and name of `<model>.yaml`, plus the
-new fields, and that Flux version lists it in place of `<model>.yaml`. The
-details panels hide an item whose field is missing, so a variant is what
-renders the items of the newer fields in the integration tests. A file that
-only one Flux version lists, and the objects of the Flux Operator, whose
-CRDs are the same for every Flux version, take the fields directly and have
-no variant. The objects need only be valid for the CRDs, and `status` stays
+new fields. The Flux version it names, the oldest one with these fields, lists
+it in place of `<model>.yaml`, and so does a newer one that picks the same
+model version. The details panels hide an item whose field is missing, so a
+variant is what renders the items of the newer fields in the integration
+tests. A file that only one Flux version lists, and the objects of the Flux
+Operator, whose CRDs are the same for every Flux version, take the fields
+directly and have no variant. The objects need only be valid for the CRDs, and `status` stays
 empty, so the items that come from it stay hidden. A reference that only
 links to an object, such as `sourceRef` or `dependsOn`, may name one that does
 not exist. Check an object with `kubectl apply --dry-run=server` against the
 CRDs of every Flux version that lists it.
 
 A reference whose object a details panel reads, such as the ConfigMaps and
-Secrets of `valuesFrom` and `postBuild.substituteFrom`, names an object that
-exists, so that the panel shows its contents. The views are a happy path, and
-for a missing object Chromium logs the 404 of the request as a console error,
-which fails the session. Such objects are plain Kubernetes objects with no
-model, so they are not in `objects/`, which has one file per model: they are
-in `integration/fixtures/resources`, one object per file, named after its
-kind and name (`configmap-test-values.yaml`), and the top-level `resources`
+Secrets of `valuesFrom` and `postBuild.substituteFrom` and the Secrets of
+`certSecretRef`, names an object that exists, so that the panel shows its
+contents. The views are a happy path, and for a missing object Chromium logs
+the 404 of the request as a console error, which fails the session. Such
+objects are plain Kubernetes objects with no model, so they are not in
+`objects/`, which has one file per model: they are in
+`integration/fixtures/resources`, one object per file, named after its kind
+and name (`configmap-test-values.yaml`), and the top-level `resources`
 list of the map names every file. The session applies them for every Flux
 version, in `integration-tests`, after it creates the namespace and before
 the test objects, and its teardown deletes them with the namespace.

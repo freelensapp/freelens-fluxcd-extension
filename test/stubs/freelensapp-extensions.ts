@@ -274,6 +274,11 @@ export const Renderer = {
     },
     // The host shows the time since the timestamp, which changes with the time.
     ReactiveDuration: () => null,
+    // The host shows the certificates in the data of a Secret with their fields; a test reads the keys that hold one.
+    SecretCertificates: ({ data }: { data: Partial<Record<string, string>> }) => {
+      const keys = Object.keys(data).filter((key) => atob(data[key] ?? "").includes("-----BEGIN CERTIFICATE-----"));
+      return keys.length ? React.createElement("div", { "data-testid": "certificates" }, keys.join(", ")) : null;
+    },
     // The host draws a bar and a legend; a test reads the title, and each
     // status as its label and count, with its color and tone. With `onClick`
     // the whole card is a button, as in the host.

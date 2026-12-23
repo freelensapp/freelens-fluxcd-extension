@@ -3,8 +3,10 @@ import * as MobxReact from "mobx-react";
 import React from "react";
 import { OCIRepository } from "../../../k8s/fluxcd/source/ocirepository-v1";
 import { getHeight } from "../../../utils";
+import { BadgeBooleanInverted } from "../../badge-boolean-inverted";
 import { BadgeSuspended } from "../../badge-suspended";
 import { CopyableValue } from "../../copyable-value";
+import { SecretRefCertificates } from "../../secret-ref-certificates";
 import { StatusArtifact } from "../../status-artifact";
 import styles from "./oci-repository-details.module.scss";
 
@@ -12,7 +14,6 @@ const { observer } = MobxReact;
 
 const {
   Component: {
-    BadgeBoolean,
     CopyableMonacoEditor,
     DrawerItem,
     DrawerTitle,
@@ -52,7 +53,7 @@ export const OCIRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
           <LinkToSecret name={object.spec.proxySecretRef?.name} namespace={namespace} />
         </DrawerItem>
         <DrawerItem name="Insecure Container Registry" hidden={object.spec.insecure === undefined}>
-          <BadgeBoolean value={object.spec.insecure} />
+          <BadgeBooleanInverted value={object.spec.insecure} />
         </DrawerItem>
         <DrawerItem name="Source Ignore" hidden={!object.spec.ignore}>
           <CopyableMonacoEditor
@@ -88,6 +89,8 @@ export const OCIRepositoryDetails: React.FC<Renderer.Component.KubeObjectDetails
             }}
           />
         </DrawerItem>
+
+        <SecretRefCertificates secretRef={object.spec.certSecretRef} namespace={namespace} />
 
         {object.spec.ref && (
           <div>
