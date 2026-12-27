@@ -49,6 +49,7 @@ export const StatusInventoryMap: React.FC<StatusInventoryMapProps> = observer(({
   if (!ResourceMap || !refs.length) return null;
 
   const { kind, apiVersion } = object;
+  const current = { kind, apiVersion, name: object.getName(), namespace: object.getNs() };
 
   return (
     <div>
@@ -56,7 +57,8 @@ export const StatusInventoryMap: React.FC<StatusInventoryMapProps> = observer(({
       <ResourceMap
         kinds={getInventoryMapKinds(object)}
         lanes={resourceMapLanes}
-        objects={[{ kind, apiVersion, name: object.getName(), namespace: object.getNs() }, ...refs]}
+        objects={[current, ...refs]}
+        current={current}
       />
     </div>
   );

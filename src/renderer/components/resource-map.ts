@@ -32,6 +32,8 @@ export interface ResourceMapProps {
   kinds: readonly ResourceMapKind[];
   /** The objects on the map, in place of every object of `kinds`. */
   objects?: readonly ResourceMapRelated["ref"][];
+  /** The object whose details the map is in, which stands out on it. */
+  current?: ResourceMapRelated["ref"];
   lanes?: readonly { title?: string; kinds: readonly ResourceMapKindRef[] }[];
   height?: number | "fill";
 }

@@ -371,7 +371,8 @@ columns.
 - The details of a FluxInstance and a ResourceSet show a map of what the object
   applied, `status-inventory-map.tsx`. It gives the component the entries of the
   inventory as `objects`, connected with the object itself by `relate`, along
-  with the kinds of the page. An entry of a kind that the page does not know,
+  with the kinds of the page, and names the object as `current`, so that it
+  stands out. An entry of a kind that the page does not know,
   such as a CustomResourceDefinition, is on the map by its reference alone. The
   map starts as beads, which suit the narrow details; that is the default of the
   host for a map of `objects`.
