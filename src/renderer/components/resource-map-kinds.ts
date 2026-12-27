@@ -128,11 +128,15 @@ const statusOf = (object: Parameters<typeof getStatusName>[0]): ResourceMapStatu
   return { health: healths[status], status };
 };
 
-/**
- * The kinds of the map: from the sources over what applies them to the workloads and their configuration. The sources do not show what applies
- * them, although a Kustomization often does: each would point back at the beginning of the map.
- */
-export const resourceMapKinds: ResourceMapKind[] = [
+/** Where the capitals of a kind are not enough: both HelmRelease and HelmRepository would be `HR`. */
+const shortNames: Partial<Record<string, string>> = {
+  [GitRepository.kind]: "GIT",
+  [HelmRepository.kind]: "HELM",
+  [Bucket.kind]: "BKT",
+  [Kustomization.kind]: "KS",
+};
+
+const describedKinds: ResourceMapKind[] = [
   ...[...sources, FluxInstance, ResourceSetInputProvider].map((model) => ({ ...refTo(model), statusOf })),
   {
     ...refTo(ArtifactGenerator),
@@ -193,6 +197,12 @@ export const resourceMapKinds: ResourceMapKind[] = [
   ...workloads.map((workload) => ({ ...workload, onlyConnected: true, relate: relateToApplier })),
   ...configs.map((config) => ({ ...config, onlyConnected: true })),
 ];
+
+/**
+ * The kinds of the map: from the sources over what applies them to the workloads and their configuration. The sources do not show what applies
+ * them, although a Kustomization often does: each would point back at the beginning of the map.
+ */
+export const resourceMapKinds = describedKinds.map((entry) => ({ ...entry, shortName: shortNames[entry.kind] }));
 
 export const resourceMapLanes = [
   { title: "Sources", kinds: [...[...sources, FluxInstance, ResourceSetInputProvider].map(refTo), ...configs] },

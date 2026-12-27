@@ -24,6 +24,8 @@ export interface ResourceMapStatus {
 
 export interface ResourceMapKind extends ResourceMapKindRef {
   onlyConnected?: boolean;
+  /** The letters of the beads, at most four. */
+  shortName?: string;
   relate?: (object: any) => ResourceMapRelated[];
   statusOf?: (object: any) => ResourceMapStatus;
 }

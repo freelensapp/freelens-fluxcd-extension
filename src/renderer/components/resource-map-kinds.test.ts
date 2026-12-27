@@ -39,6 +39,12 @@ describe("the kinds of the resource map", () => {
     expect([...new Set(inLanes)].sort()).toEqual(resourceMapKinds.map(({ kind }) => kind).sort());
   });
 
+  it("tells the sources and the releases apart by their short names", () => {
+    const shortNames = resourceMapKinds.flatMap(({ shortName }) => shortName ?? []);
+
+    expect(shortNames.sort()).toEqual(["BKT", "GIT", "HELM", "KS"]);
+  });
+
   it("connects a Kustomization with its source, what it waits for and what applies it", () => {
     const kustomization = object(Kustomization, {
       labels: { "kustomize.toolkit.fluxcd.io/name": "root", "kustomize.toolkit.fluxcd.io/namespace": "flux-system" },
