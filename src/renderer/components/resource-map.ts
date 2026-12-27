@@ -30,7 +30,9 @@ export interface ResourceMapKind extends ResourceMapKindRef {
 
 export interface ResourceMapProps {
   kinds: readonly ResourceMapKind[];
-  lanes: readonly { title?: string; kinds: readonly ResourceMapKindRef[] }[];
+  /** The objects on the map, in place of every object of `kinds`. */
+  objects?: readonly ResourceMapRelated["ref"][];
+  lanes?: readonly { title?: string; kinds: readonly ResourceMapKindRef[] }[];
   height?: number | "fill";
 }
 
