@@ -36,6 +36,15 @@ const workloads: ResourceMapKindRef[] = [
 ];
 
 /**
+ * They are drawn by the names that the others use: the map never loads them. A lane before a Kustomization or a
+ * HelmRelease has those that configure it, and the last one those that its workloads use.
+ */
+const configs: ResourceMapKindRef[] = [
+  { kind: "ConfigMap", apiVersion: "v1" },
+  { kind: "Secret", apiVersion: "v1" },
+];
+
+/**
  * The prefix of the labels, `<prefix>/name` and `<prefix>/namespace`, that each controller sets on every object it
  * applies. They tell the same as the inventory of the one that applies, which can have hundreds of entries.
  */
@@ -83,6 +92,17 @@ const relateToDependencies = (
     direction: "from",
   }));
 
+/** The ConfigMaps and the Secrets that values or variables come from, which are in the namespace of the object. */
+const relateToConfigs = (
+  object: KubeObject,
+  references: readonly { kind: string; name: string }[] = [],
+): ResourceMapRelated[] =>
+  references.map(({ kind, name }) => ({
+    ref: { kind, apiVersion: "v1", name, namespace: object.getNs() },
+    label: "configures",
+    direction: "from",
+  }));
+
 /** The HelmChart that the controller made from `spec.chart`, or its source as long as there is none. */
 const relateToChart = (release: HelmRelease): ResourceMapRelated[] => {
   const { chartRef, chart } = release.spec;
@@ -109,7 +129,7 @@ const statusOf = (object: Parameters<typeof getStatusName>[0]): ResourceMapStatu
 };
 
 /**
- * The kinds of the map: from the sources over what applies them to the workloads. The sources do not show what applies
+ * The kinds of the map: from the sources over what applies them to the workloads and their configuration. The sources do not show what applies
  * them, although a Kustomization often does: each would point back at the beginning of the map.
  */
 export const resourceMapKinds: ResourceMapKind[] = [
@@ -157,6 +177,7 @@ export const resourceMapKinds: ResourceMapKind[] = [
       ...relateToApplier(kustomization),
       ...relateToSource(kustomization, kustomization.spec.sourceRef),
       ...relateToDependencies(kustomization, refTo(Kustomization), kustomization.spec.dependsOn),
+      ...relateToConfigs(kustomization, kustomization.spec.postBuild?.substituteFrom),
     ],
   },
   {
@@ -166,16 +187,19 @@ export const resourceMapKinds: ResourceMapKind[] = [
       ...relateToApplier(release),
       ...relateToChart(release),
       ...relateToDependencies(release, refTo(HelmRelease), release.spec.dependsOn),
+      ...relateToConfigs(release, release.spec.valuesFrom),
     ],
   },
   ...workloads.map((workload) => ({ ...workload, onlyConnected: true, relate: relateToApplier })),
+  ...configs.map((config) => ({ ...config, onlyConnected: true })),
 ];
 
 export const resourceMapLanes = [
-  { title: "Sources", kinds: [...sources, FluxInstance, ResourceSetInputProvider].map(refTo) },
+  { title: "Sources", kinds: [...[...sources, FluxInstance, ResourceSetInputProvider].map(refTo), ...configs] },
   { kinds: [ArtifactGenerator, ResourceSet].map(refTo) },
   { kinds: [refTo(ExternalArtifact)] },
-  { kinds: [Kustomization, HelmChart].map(refTo) },
+  { title: "Kustomizations, charts", kinds: [...[Kustomization, HelmChart].map(refTo), ...configs] },
   { kinds: [refTo(HelmRelease)] },
   { title: "Workloads", kinds: workloads },
+  { title: "Config", kinds: configs },
 ];

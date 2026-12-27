@@ -362,6 +362,12 @@ columns.
 - A source does not show the Kustomization that applies it. The arrow would
   point back to the first column, for nearly every source.
 - Workloads are `onlyConnected`: only those that Flux applies are on the map.
+- ConfigMaps and Secrets have two roles. Those of `valuesFrom` and
+  `substituteFrom` configure a HelmRelease or a Kustomization and stand before
+  it; those that a workload uses are in the Config column after it. The kinds are
+  in several lanes, and the host picks one by the connections of the object.
+  They are drawn by the names that the others use. The host never loads them for a map, so the map cannot
+  tell whether one exists, or which Kustomization applies it.
 
 ## Renderer Components
 

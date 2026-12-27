@@ -36,7 +36,7 @@ describe("the kinds of the resource map", () => {
   it("has a column for each of them", () => {
     const inLanes = resourceMapLanes.flatMap(({ kinds }) => kinds.map(({ kind }) => kind));
 
-    expect(inLanes.sort()).toEqual(resourceMapKinds.map(({ kind }) => kind).sort());
+    expect([...new Set(inLanes)].sort()).toEqual(resourceMapKinds.map(({ kind }) => kind).sort());
   });
 
   it("connects a Kustomization with its source, what it waits for and what applies it", () => {
@@ -45,6 +45,7 @@ describe("the kinds of the resource map", () => {
       spec: {
         sourceRef: { kind: "GitRepository", name: "repo", namespace: "flux-system" },
         dependsOn: [{ name: "infra" }],
+        postBuild: { substituteFrom: [{ kind: "ConfigMap", name: "vars" }] },
       },
     });
 
@@ -52,6 +53,7 @@ describe("the kinds of the resource map", () => {
       "Kustomization flux-system/root applies one",
       "GitRepository flux-system/repo is the source of one",
       "Kustomization apps/infra is needed by one",
+      "ConfigMap apps/vars configures one",
     ]);
   });
 
@@ -65,6 +67,12 @@ describe("the kinds of the resource map", () => {
     expect(relationsOf(object(HelmRelease, { spec: { chartRef: { kind: "OCIRepository", name: "web" } } }))).toEqual([
       "OCIRepository apps/web is the source of one",
     ]);
+  });
+
+  it("connects a HelmRelease with what its values come from", () => {
+    const spec = { valuesFrom: [{ kind: "Secret", name: "values" }] };
+
+    expect(relationsOf(object(HelmRelease, { spec }))).toEqual(["Secret apps/values configures one"]);
   });
 
   it("connects the artifacts of an ArtifactGenerator, and not its namespaces", () => {
