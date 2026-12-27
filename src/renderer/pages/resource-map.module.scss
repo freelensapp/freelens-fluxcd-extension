@@ -1,0 +1,22 @@
+@use "../vars";
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  // As the header of the Overview.
+  header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: vars.$padding * 2;
+    padding: vars.$padding * 2;
+    background: var(--contentColor);
+
+    h5 {
+      flex: 1 0 0;
+      color: var(--textColorPrimary);
+    }
+  }
+}

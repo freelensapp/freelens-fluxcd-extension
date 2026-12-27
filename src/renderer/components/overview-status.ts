@@ -68,6 +68,11 @@ const getCategory = (o: StatsObject) => {
   return IN_PROGRESS;
 };
 
+const categoryNames = ["Ready", "Not Ready", "In progress", "Suspended", "Unknown"] as const;
+
+/** The category of an object by its name on the Overview. */
+export const getStatusName = (object: StatsObject) => categoryNames[getCategory(object)];
+
 /**
  * Counts of ready, not ready, in progress, suspended and unknown objects, in
  * this order. The categories are disjoint and add up to the number of objects.

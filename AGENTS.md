@@ -142,6 +142,8 @@ src/
   renderer/pages/                      # Cluster page components, grouped by controller
   renderer/pages/available-version.tsx # Page that picks the first served API version of a kind
   renderer/pages/overview.tsx          # Overview page (chart or card per kind, FluxCD events)
+  renderer/pages/resource-map.tsx      # Resource Map page, from the sources to the workloads
+  renderer/components/resource-map-kinds.ts # Kinds, columns and relations of the Resource Map
   renderer/menus/                      # Resource menu items (reconcile, suspend, resume)
   renderer/components/                 # Shared components (status, charts, load errors, YAML dump, etc.)
   renderer/icons/                      # SVG icons
@@ -340,6 +342,26 @@ an OCI HelmRepository, and an Alert or Provider, static from `v1beta3` on.
 An Alert or Provider of `v1beta2` with conditions is counted by its `Ready`
 condition, as any other kind. The charts and the cards of the Overview both
 follow `getStats`.
+
+## Resource Map
+
+The Resource Map page draws `ResourceMap`, a component of the host. The
+extension only describes its kinds in `resource-map-kinds.ts`: how an object is
+connected (`relate`), its status (`statusOf`, that of the Overview) and the
+columns.
+
+- Freelens has the component from 2.3.0 on. `components/resource-map.ts` holds
+  its types and takes it from `Renderer.Component`, where it is `undefined` on
+  an older Freelens, and `index.tsx` then registers neither the page nor its
+  menu item. Once `engines.freelens` and `@freelensapp/extensions` are at
+  2.3.0, the file goes and the types come from the package.
+- What applies an object is read from the labels that the controller sets on
+  everything it applies, such as `kustomize.toolkit.fluxcd.io/name` and
+  `/namespace`, and not from the inventory, which can have hundreds of entries
+  and is missing on a HelmRelease of an older Flux.
+- A source does not show the Kustomization that applies it. The arrow would
+  point back to the first column, for nearly every source.
+- Workloads are `onlyConnected`: only those that Flux applies are on the map.
 
 ## Renderer Components
 

@@ -32,6 +32,7 @@ import { HelmRepositoryDetails as HelmRepositoryDetails_v1 } from "./components/
 import { HelmRepositoryDetails as HelmRepositoryDetails_v1beta2 } from "./components/details/source/helm-repository-details-v1beta2";
 import { OCIRepositoryDetails as OCIRepositoryDetails_v1 } from "./components/details/source/oci-repository-details-v1";
 import { OCIRepositoryDetails as OCIRepositoryDetails_v1beta2 } from "./components/details/source/oci-repository-details-v1beta2";
+import { ResourceMap } from "./components/resource-map";
 import svgIcon from "./icons/fluxcd.svg?raw";
 import { FluxInstance as FluxInstance_v1 } from "./k8s/fluxcd/controlplane/fluxinstance-v1";
 import { FluxReport as FluxReport_v1 } from "./k8s/fluxcd/controlplane/fluxreport-v1";
@@ -98,6 +99,7 @@ import { ProvidersPage as ProvidersPage_v1beta2 } from "./pages/notifications/pr
 import { ProvidersPage as ProvidersPage_v1beta3 } from "./pages/notifications/providers-v1beta3";
 import { ReceiversPage as ReceiversPage_v1 } from "./pages/notifications/receivers-v1";
 import { FluxCDOverviewPage } from "./pages/overview";
+import { FluxCDResourceMapPage } from "./pages/resource-map";
 import { ArtifactGeneratorsPage as ArtifactGeneratorsPage_v1beta1 } from "./pages/source/artifactgenerators-v1beta1";
 import { BucketsPage as BucketsPage_v1 } from "./pages/source/buckets-v1";
 import { BucketsPage as BucketsPage_v1beta2 } from "./pages/source/buckets-v1beta2";
@@ -301,6 +303,7 @@ export default class FluxCDExtension extends Renderer.LensExtension {
         Page: () => <FluxCDOverviewPage extension={this} />,
       },
     },
+    ...(ResourceMap ? [{ id: "resourcemap", components: { Page: FluxCDResourceMapPage } }] : []),
     {
       id: "alert",
       components: {
@@ -433,6 +436,17 @@ export default class FluxCDExtension extends Renderer.LensExtension {
       title: "Overview",
       components: {},
     },
+    ...(ResourceMap
+      ? [
+          {
+            id: "resourcemap",
+            parentId: "fluxcd",
+            target: { pageId: "resourcemap" },
+            title: "Resource Map",
+            components: {},
+          },
+        ]
+      : []),
     {
       id: "controlplane",
       parentId: "fluxcd",
