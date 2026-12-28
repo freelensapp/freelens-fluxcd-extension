@@ -7,6 +7,7 @@ import { BadgeSuspended } from "../../badge-suspended";
 import { CopyableValue } from "../../copyable-value";
 import { StatusHistory } from "../../status-history";
 import { StatusInventory } from "../../status-inventory";
+import { StatusInventoryMap } from "../../status-inventory-map";
 import { YamlDump } from "../../yaml-dump";
 import styles from "./resource-set-details.module.scss";
 
@@ -251,6 +252,8 @@ export const ResourceSetDetails: React.FC<Renderer.Component.KubeObjectDetailsPr
             </div>
           ))}
         </DrawerItem>
+
+        <StatusInventoryMap object={object} />
 
         <StatusInventory inventory={object.status?.inventory} object={object} />
 

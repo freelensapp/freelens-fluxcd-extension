@@ -9,6 +9,7 @@ import { CopyableValue } from "../../copyable-value";
 import { SpecPatches } from "../../spec-patches";
 import { StatusHistory } from "../../status-history";
 import { StatusInventory } from "../../status-inventory";
+import { StatusInventoryMap } from "../../status-inventory-map";
 import styles from "./flux-instance-details.module.scss";
 
 import type { ComponentImage, FluxInstance } from "../../../k8s/fluxcd/controlplane/fluxinstance-v1";
@@ -308,6 +309,8 @@ export const FluxInstanceDetails: React.FC<Renderer.Component.KubeObjectDetailsP
             </Table>
           </div>
         )}
+
+        <StatusInventoryMap object={object} />
 
         <StatusInventory inventory={object.status?.inventory} object={object} />
 
