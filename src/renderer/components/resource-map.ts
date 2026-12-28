@@ -28,6 +28,10 @@ export interface ResourceMapKind extends ResourceMapKindRef {
   shortName?: string;
   relate?: (object: any) => ResourceMapRelated[];
   statusOf?: (object: any) => ResourceMapStatus;
+  /** The status in at most five characters, for a bead whose color does not say enough. */
+  shortStatusOf?: (object: any) => string | undefined;
+  /** What the object is, such as its version, for a card with room for it. */
+  detailOf?: (object: any) => string | undefined;
 }
 
 export interface ResourceMapProps {

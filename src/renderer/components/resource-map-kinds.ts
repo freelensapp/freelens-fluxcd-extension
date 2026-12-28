@@ -128,6 +128,23 @@ const statusOf = (object: Parameters<typeof getStatusName>[0]): ResourceMapStatu
   return { health: healths[status], status };
 };
 
+/** What the color does not tell apart: a suspended object and one without a status are both gray. */
+const shortStatuses: Partial<Record<ReturnType<typeof getStatusName>, string>> = { Suspended: "II", Unknown: "?" };
+
+const shortStatusOf = (object: Parameters<typeof getStatusName>[0]) => shortStatuses[getStatusName(object)];
+
+/** `main@a1b2c3d` of `refs/heads/main@sha1:a1b2c3d…`. A digest alone says nothing to a reader. */
+const shortRevision = (revision: string | undefined) => {
+  const [name, digest] = revision?.replace(/^refs\/(heads|tags)\//, "").split("@") ?? [];
+
+  if (!name || /^sha\d+:/.test(name)) return undefined;
+
+  return digest ? `${name}@${digest.replace(/^\w+:/, "").slice(0, 7)}` : name;
+};
+
+const revisionOf = ({ status }: { status?: { artifact?: { revision?: string }; lastAppliedRevision?: string } }) =>
+  shortRevision(status?.lastAppliedRevision ?? status?.artifact?.revision);
+
 /** Where the capitals of a kind are not enough: both HelmRelease and HelmRepository would be `HR`. */
 const shortNames: Partial<Record<string, string>> = {
   [GitRepository.kind]: "GIT",
@@ -202,7 +219,15 @@ const describedKinds: ResourceMapKind[] = [
  * The kinds of the map: from the sources over what applies them to the workloads and their configuration. The sources do not show what applies
  * them, although a Kustomization often does: each would point back at the beginning of the map.
  */
-export const resourceMapKinds = describedKinds.map((entry) => ({ ...entry, shortName: shortNames[entry.kind] }));
+export const resourceMapKinds: ResourceMapKind[] = describedKinds.map((entry) => ({
+  ...entry,
+  shortName: shortNames[entry.kind],
+  // The workloads are not of Flux.
+  ...(entry.statusOf && {
+    shortStatusOf,
+    detailOf: entry.kind === HelmRelease.kind ? HelmRelease.getChartVersion : revisionOf,
+  }),
+}));
 
 export const resourceMapLanes = [
   { title: "Sources", kinds: [...[...sources, FluxInstance, ResourceSetInputProvider].map(refTo), ...configs] },

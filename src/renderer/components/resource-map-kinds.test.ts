@@ -45,6 +45,28 @@ describe("the kinds of the resource map", () => {
     expect(shortNames.sort()).toEqual(["BKT", "GIT", "HELM", "KS"]);
   });
 
+  it("shows the revision or the version of an object, without what a reader cannot use", () => {
+    const detailOf = (of: { kind: string }) => entryOf(of.kind)?.detailOf?.(of);
+    const applied = (lastAppliedRevision?: string) => object(Kustomization, { status: { lastAppliedRevision } });
+
+    expect(detailOf(applied("refs/heads/main@sha1:0123456789abcdef"))).toBe("main@0123456");
+    expect(detailOf(applied("6.5.0@sha256:0123456789abcdef"))).toBe("6.5.0@0123456");
+    expect(detailOf(applied("sha256:0123456789abcdef"))).toBeUndefined();
+    expect(detailOf(applied())).toBeUndefined();
+    expect(detailOf(object(HelmChart, { status: { artifact: { revision: "6.5.0" } } }))).toBe("6.5.0");
+    expect(detailOf(object(HelmRelease, { status: { history: [{ chartVersion: "2.0.0" }] } }))).toBe("2.0.0");
+    expect(entryOf("Deployment")?.detailOf).toBeUndefined();
+  });
+
+  it("marks on a bead what its color does not tell apart", () => {
+    const shortStatusOf = (spec: object, status?: object) =>
+      entryOf(Kustomization.kind)?.shortStatusOf?.(object(Kustomization, { spec, status }));
+
+    expect(shortStatusOf({ suspend: true })).toBe("II");
+    expect(shortStatusOf({})).toBe("?");
+    expect(shortStatusOf({}, { conditions: [{ type: "Ready", status: "False" }] })).toBeUndefined();
+  });
+
   it("connects a Kustomization with its source, what it waits for and what applies it", () => {
     const kustomization = object(Kustomization, {
       labels: { "kustomize.toolkit.fluxcd.io/name": "root", "kustomize.toolkit.fluxcd.io/namespace": "flux-system" },
