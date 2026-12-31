@@ -74,7 +74,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
-    "electron": "44.13.3",
+    "electron": "44.13.4",
     "esbuild": "0.28.2",
     "js-base64": "^3.9.11",
     "js-yaml": "5.6.1",
