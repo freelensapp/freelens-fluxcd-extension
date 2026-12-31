@@ -187,7 +187,7 @@ importers:
     devDependencies:
       '@freelensapp/extensions':
         specifier: 2.2.0
-        version: 2.2.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(electron@44.13.3(supports-color@8.1.1))(mobx-react@10.0.4(mobx@7.1.8)(react@19.3.1))(mobx@7.1.8)(monaco-editor@0.58.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)
+        version: 2.2.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(electron@44.13.4(supports-color@8.1.1))(mobx-react@10.0.4(mobx@7.1.8)(react@19.3.1))(mobx@7.1.8)(monaco-editor@0.58.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -207,8 +207,8 @@ importers:
         specifier: 6.3.1
         version: 6.3.1(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(sass-embedded@1.109.0)(sass@1.109.0))
       electron:
-        specifier: 44.13.3
-        version: 44.13.3(supports-color@8.1.1)
+        specifier: 44.13.4
+        version: 44.13.4(supports-color@8.1.1)
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
@@ -1084,8 +1084,8 @@ packages:
     resolution: {integrity: sha512-BTJ9aZYL3vCfZlZOBLy9v8TUqWGQ0pzFnygKwFZt5udj6viBoFIBviKPUoZLDCPn1FoXffv6McQFDenrm5Krfw==}
     engines: {node: '>=20'}
 
-  electron@44.13.3:
-    resolution: {integrity: sha512-VFCku/rEz2AcJHoHpN0uFPrgP73fYndX8QlDyG+EDJ/9i2Bv0sUHMmkEwgcbfjKgB6cmaKmXiP9ozX/HEHflNg==}
+  electron@44.13.4:
+    resolution: {integrity: sha512-jn4JuwIxLxWGrQmQiTuXg5JB4tcQGhPvwW0yZ0gg13es1+9j3aeWYBqu+/R/bvjrmA4JaKXxXjw/GN7yRv7n0A==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -2100,7 +2100,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@freelensapp/extensions@2.2.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(electron@44.13.3(supports-color@8.1.1))(mobx-react@10.0.4(mobx@7.1.8)(react@19.3.1))(mobx@7.1.8)(monaco-editor@0.58.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)':
+  '@freelensapp/extensions@2.2.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(electron@44.13.4(supports-color@8.1.1))(mobx-react@10.0.4(mobx@7.1.8)(react@19.3.1))(mobx@7.1.8)(monaco-editor@0.58.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)':
     dependencies:
       chart.js: 4.6.3
       conf: 16.0.0
@@ -2111,7 +2111,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
-      electron: 44.13.3(supports-color@8.1.1)
+      electron: 44.13.4(supports-color@8.1.1)
       mobx: 7.1.8
       mobx-react: 10.0.4(mobx@7.1.8)(react@19.3.1)
       monaco-editor: 0.58.0
@@ -2499,7 +2499,7 @@ snapshots:
     dependencies:
       type-fest: 5.10.0
 
-  electron@44.13.3(supports-color@8.1.1):
+  electron@44.13.4(supports-color@8.1.1):
     dependencies:
       '@electron-internal/extract-zip': 1.0.5
       '@electron/get': 5.1.0(supports-color@8.1.1)
